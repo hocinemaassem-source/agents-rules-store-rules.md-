@@ -1,9 +1,11 @@
 import React from 'react';
 import { CheckCircle2, MapPin, MessageCircle, Package, Phone, User } from 'lucide-react';
 import { buildWhatsAppOrderUrl, formatDzd } from '../services/storeService';
+import { useStore } from '../context/StoreContext';
 
 export default function OrderConfirmation({ order, onReset }) {
-  const whatsappUrl = buildWhatsAppOrderUrl(order);
+  const { storeSettings } = useStore();
+  const whatsappUrl = buildWhatsAppOrderUrl(order, storeSettings?.whatsappNumber);
   const deliveryLabel =
     order.deliveryType === 'desk' ? 'مكتب التوصيل (Stop Desk)' : 'توصيل للمنزل (Home Delivery)';
 

@@ -6,8 +6,8 @@ import { useStore } from '../context/StoreContext';
 import { buildGeneralWhatsAppUrl } from '../services/storeService';
 
 export default function Footer() {
-  const { setIsDemoOrdersOpen } = useStore();
-  const whatsappUrl = buildGeneralWhatsAppUrl();
+  const { setIsDemoOrdersOpen, storeSettings } = useStore();
+  const whatsappUrl = buildGeneralWhatsAppUrl(storeSettings?.whatsappNumber);
 
   return (
     <footer className="bg-[#FFFFFF] border-t border-[#E8E5DF] mt-12">
@@ -46,7 +46,7 @@ export default function Footer() {
             </li>
             <li>
               <Link to="/admin" className="hover:text-[#B45309] font-semibold transition-colors">
-                لوحة الإدارة (المرحلة الثانية)
+                لوحة الإدارة
               </Link>
             </li>
           </ul>

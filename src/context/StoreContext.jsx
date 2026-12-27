@@ -1,4 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { DEFAULT_STORE_SETTINGS, getStoreSettings } from '../services/storeService';
+import { initPixels } from '../lib/pixels';
 
 const CART_STORAGE_KEY = 'maassem_store_cart_v1';
 
@@ -23,6 +25,21 @@ export function StoreProvider({ children }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [toasts, setToasts] = useState([]);
+  const [storeSettings, setStoreSettings] = useState(DEFAULT_STORE_SETTINGS);
+
+  const refreshStoreSettings = useCallback(async () => {
+    const loaded = await getStoreSettings();
+    setStoreSettings(loaded);
+    initPixels({
+      metaPixelId: loaded.metaPixelId,
+      tiktokPixelId: loaded.tiktokPixelId
+    });
+    return loaded;
+  }, []);
+
+  useEffect(() => {
+    refreshStoreSettings();
+  }, [refreshStoreSettings]);
 
   useEffect(() => {
     try {
@@ -135,7 +152,9 @@ export function StoreProvider({ children }) {
       setIsSearchOpen,
       toasts,
       showToast,
-      dismissToast
+      dismissToast,
+      storeSettings,
+      refreshStoreSettings
     }),
     [
       cart,
@@ -152,7 +171,9 @@ export function StoreProvider({ children }) {
       isSearchOpen,
       toasts,
       showToast,
-      dismissToast
+      dismissToast,
+      storeSettings,
+      refreshStoreSettings
     ]
   );
 

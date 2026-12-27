@@ -14,6 +14,7 @@ import {
   Truck
 } from 'lucide-react';
 import { formatDzd, getProductById } from '../services/storeService';
+import { trackViewContent } from '../lib/pixels';
 import CodOrderForm from '../components/CodOrderForm';
 import OrderConfirmation from '../components/OrderConfirmation';
 import { useStore } from '../context/StoreContext';
@@ -26,6 +27,7 @@ export default function ProductDetailPage() {
   const [status, setStatus] = useState('loading'); // loading | ready | not_found | error
   const [selectedColor, setSelectedColor] = useState('');
   const [selectedSize, setSelectedSize] = useState('');
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [confirmedOrder, setConfirmedOrder] = useState(null);
 
@@ -40,9 +42,11 @@ export default function ProductDetailPage() {
       setProduct(found);
       setSelectedColor(found.variants?.colors?.[0] || '');
       setSelectedSize(found.variants?.sizes?.[0] || '');
+      setActiveImageIndex(0);
       setQuantity(1);
       setConfirmedOrder(null);
       setStatus('ready');
+      trackViewContent(found);
     } catch {
       setStatus('error');
     }
@@ -124,21 +128,47 @@ export default function ProductDetailPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
         {/* Product Image & Details */}
         <div className="lg:col-span-6 space-y-5">
-          <div className="relative rounded-3xl bg-[#EAE6DF] border border-[#E8E5DF] aspect-square overflow-hidden flex items-center justify-center p-6 sm:p-10">
-            <img
-              src={product.image}
-              alt={product.name}
-              className="w-full h-full object-contain"
-            />
-            {product.discountPercent > 0 && (
-              <span className="absolute top-4 right-4 px-3 py-1.5 rounded-xl bg-[#B45309] text-[#FFFFFF] text-xs font-extrabold shadow-sm">
-                تخفيض -{product.discountPercent}%
-              </span>
-            )}
-            {product.badge && (
-              <span className="absolute top-4 left-4 px-3 py-1.5 rounded-xl bg-[#1C1917] text-[#FDE68A] text-xs font-bold">
-                {product.badge}
-              </span>
+          <div className="space-y-3">
+            <div className="relative rounded-3xl bg-[#EAE6DF] border border-[#E8E5DF] aspect-square overflow-hidden flex items-center justify-center p-6 sm:p-10">
+              <img
+                src={(product.images && product.images[activeImageIndex]) || product.image}
+                alt={product.name}
+                className="w-full h-full object-contain"
+              />
+              {product.discountPercent > 0 && (
+                <span className="absolute top-4 right-4 px-3 py-1.5 rounded-xl bg-[#B45309] text-[#FFFFFF] text-xs font-extrabold shadow-sm">
+                  تخفيض -{product.discountPercent}%
+                </span>
+              )}
+              {product.badge && (
+                <span className="absolute top-4 left-4 px-3 py-1.5 rounded-xl bg-[#1C1917] text-[#FDE68A] text-xs font-bold">
+                  {product.badge}
+                </span>
+              )}
+            </div>
+
+            {product.images && product.images.length > 1 && (
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                {product.images.map((imgUrl, idx) => (
+                  <button
+                    key={`${imgUrl}-${idx}`}
+                    type="button"
+                    onClick={() => setActiveImageIndex(idx)}
+                    aria-label={`عرض صورة ${idx + 1}`}
+                    className={`w-16 h-16 shrink-0 rounded-xl bg-[#EAE6DF] p-1 border-2 transition-all ${
+                      activeImageIndex === idx
+                        ? 'border-[#B45309] ring-2 ring-[#B45309]/25'
+                        : 'border-[#E8E5DF] opacity-80 hover:opacity-100'
+                    }`}
+                  >
+                    <img
+                      src={imgUrl}
+                      alt={`${product.shortName} ${idx + 1}`}
+                      className="w-full h-full object-contain rounded-lg"
+                    />
+                  </button>
+                ))}
+              </div>
             )}
           </div>
 

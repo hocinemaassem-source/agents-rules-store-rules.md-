@@ -21,6 +21,7 @@ import {
   validateAlgerianPhone,
   validatePromoCode
 } from '../services/storeService';
+import { trackPurchase } from '../lib/pixels';
 import { useStore } from '../context/StoreContext';
 
 export default function CodOrderForm({
@@ -28,7 +29,7 @@ export default function CodOrderForm({
   onOrderCreated,
   submitLabel = 'تأكيد الطلب — الدفع عند الاستلام'
 }) {
-  const { showToast } = useStore();
+  const { showToast, storeSettings } = useStore();
   const [wilayas, setWilayas] = useState([]);
   const [wilayasStatus, setWilayasStatus] = useState('loading'); // loading | ready | error
 
@@ -92,7 +93,7 @@ export default function CodOrderForm({
   const total = Math.max(0, subtotal + deliveryPrice - discountAmount);
 
   const handleApplyPromo = () => {
-    const result = validatePromoCode(promoInput);
+    const result = validatePromoCode(promoInput, storeSettings);
     if (!result.valid) {
       setAppliedPromo(null);
       setPromoFeedback({
@@ -167,6 +168,7 @@ export default function CodOrderForm({
         promoCode: appliedPromo ? appliedPromo.code : null,
         total
       });
+      trackPurchase(created);
       setCooldownMs(getCooldownRemainingMs());
       showToast(`تم تسجيل طلبك بنجاح! رقم الطلب: ${created.orderId}`, 'success');
       onOrderCreated(created);
