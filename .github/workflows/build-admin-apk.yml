@@ -52,18 +52,21 @@ jobs:
           ./gradlew assembleDebug
 
       - name: Build Signed Release APK (if keystore secret is configured)
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/release.keystore
-          export KEYSTORE_FILE="$PWD/android/app/release.keystore"
-          cd android
-          ./gradlew assembleRelease
-          rm -f app/release.keystore
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > android/app/release.keystore
+            export KEYSTORE_FILE="$PWD/android/app/release.keystore"
+            cd android
+            ./gradlew assembleRelease
+            rm -f app/release.keystore
+          else
+            echo "KEYSTORE_BASE64 not set — skipping signed release APK build."
+          fi
 
       - name: Prepare APK artifacts and SHA256SUMS.txt
         run: |
