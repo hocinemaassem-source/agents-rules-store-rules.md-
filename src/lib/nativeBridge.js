@@ -21,16 +21,28 @@ export function isAdminApkMode() {
   return import.meta.env.VITE_APP_MODE === 'admin-apk' || isNativePlatform();
 }
 
-export async function initNativeBridge() {
+export async function syncStatusBarForRoute(pathname = '/admin') {
   if (!isNativePlatform()) return;
+  const usesDarkHeader = pathname.startsWith('/preview');
 
   try {
     await StatusBar.setOverlaysWebView({ overlay: false });
-    await StatusBar.setBackgroundColor({ color: '#1C1917' });
-    await StatusBar.setStyle({ style: Style.Dark });
+    if (usesDarkHeader) {
+      await StatusBar.setBackgroundColor({ color: '#1C1917' });
+      await StatusBar.setStyle({ style: Style.Dark });
+    } else {
+      await StatusBar.setBackgroundColor({ color: '#F8F7F4' });
+      await StatusBar.setStyle({ style: Style.Light });
+    }
   } catch {
     // Ignore on platforms where StatusBar is unavailable
   }
+}
+
+export async function initNativeBridge() {
+  if (!isNativePlatform()) return;
+
+  await syncStatusBarForRoute('/admin');
 
   try {
     await SplashScreen.hide();

@@ -28,6 +28,50 @@ jobs:
       - name: Install npm dependencies
         run: npm ci
 
+      - name: Validate required build secrets
+        env:
+          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_STORAGE_BUCKET: ${{ secrets.VITE_FIREBASE_STORAGE_BUCKET }}
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+          VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
+          VITE_CLOUDINARY_CLOUD_NAME: ${{ secrets.VITE_CLOUDINARY_CLOUD_NAME }}
+          VITE_CLOUDINARY_UPLOAD_PRESET: ${{ secrets.VITE_CLOUDINARY_UPLOAD_PRESET }}
+          VITE_WHATSAPP_NUMBER: ${{ secrets.VITE_WHATSAPP_NUMBER }}
+        run: |
+          MISSING_FIREBASE=0
+          for VAR in \
+            VITE_FIREBASE_API_KEY \
+            VITE_FIREBASE_AUTH_DOMAIN \
+            VITE_FIREBASE_PROJECT_ID \
+            VITE_FIREBASE_STORAGE_BUCKET \
+            VITE_FIREBASE_MESSAGING_SENDER_ID \
+            VITE_FIREBASE_APP_ID; do
+            if [ -n "${!VAR}" ]; then
+              echo "$VAR: SET"
+            else
+              echo "$VAR: MISSING"
+              MISSING_FIREBASE=1
+            fi
+          done
+
+          for VAR in \
+            VITE_CLOUDINARY_CLOUD_NAME \
+            VITE_CLOUDINARY_UPLOAD_PRESET \
+            VITE_WHATSAPP_NUMBER; do
+            if [ -n "${!VAR}" ]; then
+              echo "$VAR: SET"
+            else
+              echo "$VAR: MISSING"
+            fi
+          done
+
+          if [ "$MISSING_FIREBASE" -ne 0 ]; then
+            echo "ERROR: One or more required VITE_FIREBASE_* secrets are MISSING. Aborting build to avoid generating a disconnected preview APK."
+            exit 1
+          fi
+
       - name: Build Admin APK web bundle
         env:
           VITE_APP_MODE: admin-apk

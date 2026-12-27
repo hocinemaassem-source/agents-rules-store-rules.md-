@@ -26,7 +26,8 @@ import { auth, isFirebaseConfigured } from './lib/firebase';
 import {
   initNativeBridge,
   isAdminApkMode,
-  registerAndroidBackButton
+  registerAndroidBackButton,
+  syncStatusBarForRoute
 } from './lib/nativeBridge';
 
 const AdminPage = lazy(() => import('./pages/AdminPage'));
@@ -100,6 +101,7 @@ function AppShell() {
 
   useEffect(() => {
     pathnameRef.current = location.pathname;
+    syncStatusBarForRoute(location.pathname);
   }, [location.pathname]);
 
   useEffect(() => {

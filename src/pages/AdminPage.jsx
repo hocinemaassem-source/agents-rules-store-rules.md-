@@ -112,21 +112,21 @@ export default function AdminPage() {
   // Auth Gate (also gracefully renders when Firebase env vars are not yet configured)
   if (!user) {
     return (
-      <div className="min-h-screen bg-[#F8F7F4] px-4 py-8 sm:py-12 flex items-center justify-center">
-        <div className="w-full max-w-md space-y-4">
+      <div className="min-h-screen bg-[#F8F7F4] px-4 py-4 sm:py-8 safe-top safe-bottom flex items-center justify-center">
+        <div className="w-full max-w-md space-y-3">
           {!isFirebaseConfigured && (
             <div
               role="status"
               data-testid="firebase-setup-banner"
-              className="p-4 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] space-y-2.5 text-right"
+              className="p-3.5 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] space-y-2 text-right"
             >
               <div className="flex items-start gap-2 text-[#92400E]">
-                <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5 text-[#B45309]" />
-                <div className="space-y-1">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#B45309]" />
+                <div className="space-y-0.5">
                   <h2 className="text-xs sm:text-sm font-black">
                     وضع المعاينة المحلية نشط — Firebase غير مرتبط بعد
                   </h2>
-                  <p className="text-xs leading-relaxed text-[#78350F]">
+                  <p className="text-[11px] leading-relaxed text-[#78350F]">
                     واجهة المتجر تعمل بشكل طبيعي بالبيانات المحلية. لتفعيل لوحة الإدارة الحقيقية
                     وقاعدة بيانات Firestore، أضف المتغيرات التالية في إعدادات{' '}
                     <strong>Vercel</strong> أو ملف <code dir="ltr">.env.local</code>:
@@ -135,7 +135,7 @@ export default function AdminPage() {
               </div>
               <div
                 dir="ltr"
-                className="p-2.5 rounded-xl bg-[#FFFFFF] border border-[#FDE68A] text-[11px] font-mono text-[#1C1917] space-y-0.5 overflow-x-auto"
+                className="p-2 rounded-xl bg-[#FFFFFF] border border-[#FDE68A] text-[10px] font-mono text-[#1C1917] space-y-0.5 overflow-x-auto"
               >
                 {missingFirebaseEnvVars.map((envName) => (
                   <div key={envName}>{envName}</div>
@@ -144,13 +144,13 @@ export default function AdminPage() {
             </div>
           )}
 
-          <div className="bg-[#FFFFFF] border border-[#E8E5DF] rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
-            <div className="text-center space-y-2">
+          <div className="bg-[#FFFFFF] border border-[#E8E5DF] rounded-3xl p-5 sm:p-7 shadow-sm space-y-4">
+            <div className="text-center space-y-1.5">
               <div className="flex justify-center">
-                <BrandLogo size={58} />
+                <BrandLogo size={50} />
               </div>
-              <h1 className="text-xl font-black text-[#1C1917]">لوحة تحكم متجر معصم</h1>
-              <p className="text-xs text-[#57534E]">
+              <h1 className="text-lg sm:text-xl font-black text-[#1C1917]">لوحة تحكم متجر معصم</h1>
+              <p className="text-[11px] sm:text-xs text-[#57534E]">
                 MAASSEM STORE • تسجيل دخول الإدارة لإدارة الطلبات، المنتجات، والتوصيل
               </p>
             </div>
@@ -158,16 +158,16 @@ export default function AdminPage() {
             {loginError && (
               <div
                 role="alert"
-                className="p-3 rounded-xl bg-red-50 border border-red-200 flex items-start gap-2 text-xs font-bold text-red-700"
+                className="p-2.5 rounded-xl bg-red-50 border border-red-200 flex items-start gap-2 text-xs font-bold text-red-700"
               >
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{loginError}</span>
               </div>
             )}
 
-            <form onSubmit={handleLogin} className="space-y-3.5">
+            <form onSubmit={handleLogin} className="space-y-3">
               <div>
-                <label htmlFor="admin-email" className="block text-xs font-bold text-[#1C1917] mb-1.5">
+                <label htmlFor="admin-email" className="block text-xs font-bold text-[#1C1917] mb-1">
                   البريد الإلكتروني
                 </label>
                 <div className="relative">
@@ -180,7 +180,7 @@ export default function AdminPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="admin@maassem.dz"
-                    className="w-full min-h-[46px] pr-9 pl-3 rounded-xl border border-[#E8E5DF] bg-[#F8F7F4] text-sm focus:bg-[#FFFFFF] focus:outline-none focus:border-[#B45309]"
+                    className="w-full min-h-[44px] pr-9 pl-3 rounded-xl border border-[#E8E5DF] bg-[#F8F7F4] text-sm focus:bg-[#FFFFFF] focus:outline-none focus:border-[#B45309]"
                   />
                 </div>
               </div>
@@ -188,7 +188,7 @@ export default function AdminPage() {
               <div>
                 <label
                   htmlFor="admin-password"
-                  className="block text-xs font-bold text-[#1C1917] mb-1.5"
+                  className="block text-xs font-bold text-[#1C1917] mb-1"
                 >
                   كلمة المرور
                 </label>
@@ -202,7 +202,7 @@ export default function AdminPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full min-h-[46px] pr-9 pl-3 rounded-xl border border-[#E8E5DF] bg-[#F8F7F4] text-sm focus:bg-[#FFFFFF] focus:outline-none focus:border-[#B45309]"
+                    className="w-full min-h-[44px] pr-9 pl-3 rounded-xl border border-[#E8E5DF] bg-[#F8F7F4] text-sm focus:bg-[#FFFFFF] focus:outline-none focus:border-[#B45309]"
                   />
                 </div>
               </div>
@@ -210,7 +210,7 @@ export default function AdminPage() {
               <button
                 type="submit"
                 disabled={isSigningIn || !isFirebaseConfigured}
-                className="w-full min-h-[50px] rounded-xl bg-[#B45309] hover:bg-[#92400E] disabled:opacity-55 disabled:cursor-not-allowed text-[#FFFFFF] text-sm font-extrabold inline-flex items-center justify-center gap-2 transition-colors"
+                className="w-full min-h-[46px] rounded-xl bg-[#B45309] hover:bg-[#92400E] disabled:opacity-55 disabled:cursor-not-allowed text-[#FFFFFF] text-sm font-extrabold inline-flex items-center justify-center gap-2 transition-colors"
               >
                 {isSigningIn ? (
                   <Loader2 className="w-5 h-5 animate-spin" />
