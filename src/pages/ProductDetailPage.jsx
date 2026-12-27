@@ -1,0 +1,334 @@
+import React, { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import {
+  AlertCircle,
+  ArrowRight,
+  Check,
+  Loader2,
+  Minus,
+  Plus,
+  RefreshCw,
+  ShieldCheck,
+  ShoppingBag,
+  Star,
+  Truck
+} from 'lucide-react';
+import { formatDzd, getProductById } from '../services/storeService';
+import CodOrderForm from '../components/CodOrderForm';
+import OrderConfirmation from '../components/OrderConfirmation';
+import { useStore } from '../context/StoreContext';
+
+export default function ProductDetailPage() {
+  const { id } = useParams();
+  const { addToCart } = useStore();
+
+  const [product, setProduct] = useState(null);
+  const [status, setStatus] = useState('loading'); // loading | ready | not_found | error
+  const [selectedColor, setSelectedColor] = useState('');
+  const [selectedSize, setSelectedSize] = useState('');
+  const [quantity, setQuantity] = useState(1);
+  const [confirmedOrder, setConfirmedOrder] = useState(null);
+
+  const loadProduct = async () => {
+    setStatus('loading');
+    try {
+      const found = await getProductById(id);
+      if (!found) {
+        setStatus('not_found');
+        return;
+      }
+      setProduct(found);
+      setSelectedColor(found.variants?.colors?.[0] || '');
+      setSelectedSize(found.variants?.sizes?.[0] || '');
+      setQuantity(1);
+      setConfirmedOrder(null);
+      setStatus('ready');
+    } catch {
+      setStatus('error');
+    }
+  };
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    loadProduct();
+  }, [id]);
+
+  if (status === 'loading') {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 flex items-center justify-center gap-3 text-sm text-[#57534E]">
+        <Loader2 className="w-6 h-6 animate-spin text-[#B45309]" />
+        <span>جاري تحميل تفاصيل المنتج...</span>
+      </div>
+    );
+  }
+
+  if (status === 'error') {
+    return (
+      <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-4">
+        <AlertCircle className="w-10 h-10 text-red-600 mx-auto" />
+        <h1 className="text-lg font-black text-[#1C1917]">تعذر تحميل المنتج</h1>
+        <button
+          type="button"
+          onClick={loadProduct}
+          className="min-h-[44px] px-5 rounded-xl bg-[#B45309] text-white text-sm font-bold inline-flex items-center gap-2"
+        >
+          <RefreshCw className="w-4 h-4" />
+          <span>إعادة المحاولة</span>
+        </button>
+      </div>
+    );
+  }
+
+  if (status === 'not_found' || !product) {
+    return (
+      <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-4">
+        <h1 className="text-xl font-black text-[#1C1917]">المنتج غير موجود</h1>
+        <p className="text-sm text-[#57534E]">
+          ربما تم نقل المنتج أو تعديل رابطه. يمكنك العودة إلى الرئيسية لتصفح كل العروض.
+        </p>
+        <Link
+          to="/"
+          className="min-h-[44px] px-5 rounded-xl bg-[#B45309] hover:bg-[#92400E] text-white text-sm font-bold inline-flex items-center gap-2"
+        >
+          <ArrowRight className="w-4 h-4" />
+          <span>العودة إلى المتجر</span>
+        </Link>
+      </div>
+    );
+  }
+
+  const orderItems = [
+    {
+      id: product.id,
+      name: product.name,
+      shortName: product.shortName,
+      price: product.price,
+      image: product.image,
+      color: selectedColor,
+      size: selectedSize,
+      quantity
+    }
+  ];
+
+  return (
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-6">
+      <nav aria-label="مسار التنقل" className="flex items-center gap-2 text-xs sm:text-sm text-[#57534E]">
+        <Link to="/" className="hover:text-[#B45309] font-bold inline-flex items-center gap-1">
+          <ArrowRight className="w-4 h-4" />
+          <span>الرئيسية</span>
+        </Link>
+        <span>/</span>
+        <span className="truncate font-semibold text-[#1C1917]">{product.shortName}</span>
+      </nav>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        {/* Product Image & Details */}
+        <div className="lg:col-span-6 space-y-5">
+          <div className="relative rounded-3xl bg-[#EAE6DF] border border-[#E8E5DF] aspect-square overflow-hidden flex items-center justify-center p-6 sm:p-10">
+            <img
+              src={product.image}
+              alt={product.name}
+              className="w-full h-full object-contain"
+            />
+            {product.discountPercent > 0 && (
+              <span className="absolute top-4 right-4 px-3 py-1.5 rounded-xl bg-[#B45309] text-[#FFFFFF] text-xs font-extrabold shadow-sm">
+                تخفيض -{product.discountPercent}%
+              </span>
+            )}
+            {product.badge && (
+              <span className="absolute top-4 left-4 px-3 py-1.5 rounded-xl bg-[#1C1917] text-[#FDE68A] text-xs font-bold">
+                {product.badge}
+              </span>
+            )}
+          </div>
+
+          <div className="bg-[#FFFFFF] border border-[#E8E5DF] rounded-2xl p-4 sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="px-2.5 py-1 rounded-lg bg-[#F8F7F4] border border-[#E8E5DF] font-bold text-[#57534E]">
+                {product.category}
+              </span>
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1 font-extrabold text-[#1C1917]">
+                  <Star className="w-4 h-4 fill-[#F59E0B] text-[#F59E0B]" />
+                  {product.rating} ({product.reviewsCount} تقييم)
+                </span>
+                <span className="text-[#059669] font-bold">متوفر ({product.stock} قطعة)</span>
+              </div>
+            </div>
+
+            <h1 className="text-xl sm:text-2xl font-black text-[#1C1917] leading-snug">
+              {product.name}
+            </h1>
+
+            <div className="flex items-baseline gap-3">
+              <span className="text-2xl sm:text-3xl font-black text-[#B45309]">
+                {formatDzd(product.price)}
+              </span>
+              {product.oldPrice > product.price && (
+                <span className="text-sm sm:text-base text-[#57534E] line-through">
+                  {formatDzd(product.oldPrice)}
+                </span>
+              )}
+            </div>
+
+            <p className="text-xs sm:text-sm text-[#57534E] leading-relaxed">
+              {product.description}
+            </p>
+
+            {/* Variants */}
+            {product.variants?.colors?.length > 0 && (
+              <div className="space-y-2">
+                <div className="text-xs font-extrabold text-[#1C1917]">
+                  اللون المختار: <span className="text-[#B45309]">{selectedColor}</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {product.variants.colors.map((color) => {
+                    const active = selectedColor === color;
+                    return (
+                      <button
+                        key={color}
+                        type="button"
+                        onClick={() => setSelectedColor(color)}
+                        className={`min-h-[44px] px-3.5 rounded-xl text-xs font-bold border transition-colors ${
+                          active
+                            ? 'bg-[#1C1917] text-[#FFFFFF] border-[#1C1917]'
+                            : 'bg-[#F8F7F4] text-[#1C1917] border-[#E8E5DF] hover:border-[#B45309]'
+                        }`}
+                      >
+                        {color}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {product.variants?.sizes?.length > 0 && (
+              <div className="space-y-2">
+                <div className="text-xs font-extrabold text-[#1C1917]">
+                  المقاس / الإصدار: <span className="text-[#B45309]">{selectedSize}</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {product.variants.sizes.map((size) => {
+                    const active = selectedSize === size;
+                    return (
+                      <button
+                        key={size}
+                        type="button"
+                        onClick={() => setSelectedSize(size)}
+                        className={`min-h-[44px] px-3.5 rounded-xl text-xs font-bold border transition-colors ${
+                          active
+                            ? 'bg-[#1C1917] text-[#FFFFFF] border-[#1C1917]'
+                            : 'bg-[#F8F7F4] text-[#1C1917] border-[#E8E5DF] hover:border-[#B45309]'
+                        }`}
+                      >
+                        {size}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Quantity & Add to Cart */}
+            <div className="pt-2 flex flex-wrap items-center gap-3">
+              <div className="inline-flex items-center rounded-xl border border-[#E8E5DF] bg-[#F8F7F4] p-1">
+                <button
+                  type="button"
+                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  aria-label="إنقاص الكمية"
+                  className="w-10 h-10 rounded-lg hover:bg-[#EAE6DF] inline-flex items-center justify-center text-[#1C1917]"
+                >
+                  <Minus className="w-4 h-4" />
+                </button>
+                <span className="w-10 text-center text-sm font-black text-[#1C1917]" data-testid="product-qty">
+                  {quantity}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setQuantity((q) => Math.min(product.stock || 10, q + 1))}
+                  aria-label="زيادة الكمية"
+                  className="w-10 h-10 rounded-lg hover:bg-[#EAE6DF] inline-flex items-center justify-center text-[#1C1917]"
+                >
+                  <Plus className="w-4 h-4" />
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  addToCart(product, {
+                    color: selectedColor,
+                    size: selectedSize,
+                    quantity
+                  })
+                }
+                className="flex-1 min-h-[48px] px-4 rounded-xl border border-[#1C1917] bg-[#FFFFFF] hover:bg-[#F8F7F4] text-[#1C1917] text-sm font-extrabold inline-flex items-center justify-center gap-2 transition-colors"
+              >
+                <ShoppingBag className="w-4 h-4 text-[#B45309]" />
+                <span>أضف إلى السلة</span>
+              </button>
+            </div>
+
+            {product.features?.length > 0 && (
+              <div className="pt-4 border-t border-[#E8E5DF] space-y-2">
+                <h2 className="text-xs font-extrabold text-[#1C1917]">أبرز المميزات</h2>
+                <ul className="space-y-1.5">
+                  {product.features.map((feat) => (
+                    <li key={feat} className="flex items-start gap-2 text-xs sm:text-sm text-[#57534E]">
+                      <Check className="w-4 h-4 text-[#059669] shrink-0 mt-0.5" />
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Direct COD Checkout Panel */}
+        <div className="lg:col-span-6 lg:sticky lg:top-20">
+          {confirmedOrder ? (
+            <OrderConfirmation
+              order={confirmedOrder}
+              onReset={() => setConfirmedOrder(null)}
+            />
+          ) : (
+            <div className="bg-[#FFFFFF] border border-[#E8E5DF] rounded-2xl p-4 sm:p-6 shadow-sm space-y-4">
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E8E5DF]">
+                <div>
+                  <h2 className="text-base sm:text-lg font-black text-[#1C1917]">
+                    استمارة الطلب السريع (الدفع عند الاستلام)
+                  </h2>
+                  <p className="text-xs text-[#57534E] mt-0.5">
+                    املأ معلوماتك أدناه وسنتصل بك لتأكيد الشحن إلى ولايتك.
+                  </p>
+                </div>
+                <span className="px-2.5 py-1 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-[11px] font-extrabold text-[#B45309] shrink-0">
+                  69 ولاية
+                </span>
+              </div>
+
+              <CodOrderForm
+                items={orderItems}
+                onOrderCreated={(order) => setConfirmedOrder(order)}
+                submitLabel="تأكيد الطلب الآن — الدفع عند الاستلام"
+              />
+
+              <div className="pt-2 grid grid-cols-2 gap-2 text-[11px] text-[#57534E]">
+                <div className="flex items-center gap-1.5">
+                  <Truck className="w-3.5 h-3.5 text-[#B45309] shrink-0" />
+                  <span>توصيل خلال 24–72 ساعة</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#059669] shrink-0" />
+                  <span>معاينة المنتج قبل الدفع</span>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

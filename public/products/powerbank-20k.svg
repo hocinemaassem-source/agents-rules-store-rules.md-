@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <defs>
+    <radialGradient id="bg4" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#F5F2EC"/>
+      <stop offset="100%" stop-color="#EAE6DF"/>
+    </radialGradient>
+    <linearGradient id="pb4" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#292524"/>
+      <stop offset="100%" stop-color="#12100E"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg4)"/>
+  <ellipse cx="200" cy="340" rx="88" ry="14" fill="#1C1917" opacity="0.12"/>
+  <rect x="128" y="68" width="144" height="258" rx="26" fill="url(#pb4)" stroke="#44403C" stroke-width="3"/>
+  <rect x="148" y="92" width="104" height="72" rx="14" fill="#0C0A09" stroke="#292524" stroke-width="2"/>
+  <text x="200" y="132" text-anchor="middle" fill="#F59E0B" font-family="sans-serif" font-size="28" font-weight="800">100%</text>
+  <text x="200" y="152" text-anchor="middle" fill="#059669" font-family="sans-serif" font-size="11" font-weight="700">FAST 22.5W</text>
+  <path d="M206 202 L188 232 H202 L194 260 L216 226 H201 L206 202 Z" fill="#F59E0B"/>
+  <text x="200" y="294" text-anchor="middle" fill="#A8A29E" font-family="sans-serif" font-size="12" font-weight="700">20000 mAh</text>
+  <rect x="158" y="56" width="24" height="12" rx="3" fill="#B45309"/>
+  <rect x="218" y="56" width="24" height="12" rx="3" fill="#57534E"/>
+</svg>

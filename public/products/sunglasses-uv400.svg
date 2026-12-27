@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <defs>
+    <radialGradient id="bg8" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#F5F2EC"/>
+      <stop offset="100%" stop-color="#EAE6DF"/>
+    </radialGradient>
+    <linearGradient id="lens8" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#44403C"/>
+      <stop offset="45%" stop-color="#1C1917"/>
+      <stop offset="100%" stop-color="#0C0A09"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg8)"/>
+  <ellipse cx="200" cy="296" rx="124" ry="15" fill="#1C1917" opacity="0.12"/>
+  <path d="M58 176 H342" stroke="#B45309" stroke-width="6" stroke-linecap="round"/>
+  <path d="M68 184 C68 168 84 164 128 164 C172 164 186 174 186 196 C186 232 162 252 126 252 C90 252 68 230 68 184 Z" fill="url(#lens8)" stroke="#B45309" stroke-width="5"/>
+  <path d="M214 196 C214 174 228 164 272 164 C316 164 332 168 332 184 C332 230 310 252 274 252 C238 252 214 232 214 196 Z" fill="url(#lens8)" stroke="#B45309" stroke-width="5"/>
+  <path d="M186 192 Q200 182 214 192" stroke="#F59E0B" stroke-width="5" fill="none"/>
+  <path d="M88 184 L126 184 L106 232" stroke="#FFFFFF" stroke-width="3" opacity="0.22" stroke-linecap="round"/>
+  <path d="M234 184 L272 184 L252 232" stroke="#FFFFFF" stroke-width="3" opacity="0.22" stroke-linecap="round"/>
+  <text x="200" y="284" text-anchor="middle" fill="#57534E" font-family="sans-serif" font-size="12" font-weight="800">POLARIZED UV400</text>
+</svg>
