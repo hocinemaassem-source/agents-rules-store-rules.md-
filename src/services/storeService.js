@@ -42,8 +42,20 @@ export const ORDER_STATUSES = ['جديد', 'مؤكد', 'قيد التوصيل', 
 
 export const THEME_PRESETS = [
   {
+    id: 'black-gold-official',
+    name: 'الأسود والذهبي — الهوية الرسمية',
+    primaryColor: '#D97706',
+    primaryTextColor: '#FFFFFF',
+    backgroundColor: '#F8F9FA',
+    heroBgStart: '#111827',
+    heroBgEnd: '#111827',
+    heroTextColor: '#FFFFFF',
+    announcementBg: '#111827',
+    announcementTextColor: '#FFFFFF'
+  },
+  {
     id: 'copper-classic',
-    name: 'النحاسي الحالي',
+    name: 'النحاسي الكلاسيكي',
     primaryColor: '#B45309',
     primaryTextColor: '#FFFFFF',
     backgroundColor: '#F8F7F4',
@@ -52,18 +64,6 @@ export const THEME_PRESETS = [
     heroTextColor: '#FFFFFF',
     announcementBg: '#1C1917',
     announcementTextColor: '#FFFFFF'
-  },
-  {
-    id: 'black-gold',
-    name: 'الأسود والذهبي',
-    primaryColor: '#D97706',
-    primaryTextColor: '#12100E',
-    backgroundColor: '#F7F6F2',
-    heroBgStart: '#1C1917',
-    heroBgEnd: '#09090B',
-    heroTextColor: '#FFFFFF',
-    announcementBg: '#09090B',
-    announcementTextColor: '#FDE68A'
   },
   {
     id: 'royal-blue',
@@ -105,21 +105,21 @@ export const THEME_PRESETS = [
 
 export const DEFAULT_STORE_SETTINGS = {
   // General & Tracking
-  whatsappNumber: String(import.meta.env.VITE_WHATSAPP_NUMBER || '213500000000').replace(
+  whatsappNumber: String(import.meta.env.VITE_WHATSAPP_NUMBER || '213655252836').replace(
     /[^\d]/g,
     ''
   ),
   metaPixelId: '',
   tiktokPixelId: '',
 
-  // Colors & Theme (CSS Custom Properties)
-  primaryColor: '#B45309',
+  // Colors & Theme (Official Black & Gold Identity)
+  primaryColor: '#D97706',
   primaryTextColor: '#FFFFFF',
-  backgroundColor: '#F8F7F4',
-  heroBgStart: '#272017',
-  heroBgEnd: '#12100E',
+  backgroundColor: '#F8F9FA',
+  heroBgStart: '#111827',
+  heroBgEnd: '#111827',
   heroTextColor: '#FFFFFF',
-  announcementBg: '#1C1917',
+  announcementBg: '#111827',
   announcementTextColor: '#FFFFFF',
 
   // Texts, Buttons & Toggles

@@ -35,15 +35,15 @@ export default function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#E8E5DF]">
+    <header className="sticky top-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#E5E7EB]">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
         <Link to={homePath} className="flex items-center gap-2.5 min-w-0 group">
           <BrandLogo size={42} />
           <div className="min-w-0">
-            <div className="text-sm sm:text-base font-extrabold tracking-tight text-[#1C1917] leading-tight truncate">
+            <div className="text-sm sm:text-base font-extrabold tracking-tight text-[#111827] leading-tight truncate">
               {storeSettings?.headerBrandTitle || 'MAASSEM STORE'}
             </div>
-            <div className="text-[11px] sm:text-xs font-semibold text-[#57534E] leading-tight truncate">
+            <div className="text-[11px] sm:text-xs font-semibold text-[#6B7280] leading-tight truncate">
               {storeSettings?.headerBrandSubtitle || 'متجر معصم • الجزائر'}
             </div>
           </div>
@@ -54,7 +54,7 @@ export default function Header() {
             type="button"
             onClick={handleSearchToggle}
             aria-label="البحث عن منتج"
-            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl border border-[#E8E5DF] bg-[#F8F7F4] text-[#1C1917] hover:border-[#B45309]/50 hover:text-[#B45309] transition-colors"
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] text-[#111827] hover:border-[#D97706]/60 hover:text-[#B45309] transition-colors"
           >
             {isSearchOpen ? <X className="w-5 h-5" /> : <Search className="w-5 h-5" />}
           </button>
@@ -63,9 +63,9 @@ export default function Header() {
             type="button"
             onClick={() => setIsDemoOrdersOpen(true)}
             aria-label="سجل طلباتي"
-            className="min-h-[44px] px-2.5 sm:px-3 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E8E5DF] bg-[#FFFFFF] text-[#1C1917] hover:bg-[#F8F7F4] transition-colors text-xs sm:text-sm font-semibold"
+            className="min-h-[44px] px-2.5 sm:px-3 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] text-[#111827] hover:bg-[#F8F9FA] transition-colors text-xs sm:text-sm font-semibold"
           >
-            <ClipboardList className="w-4 h-4 text-[#B45309]" />
+            <ClipboardList className="w-4 h-4 text-[#D97706]" />
             <span className="hidden sm:inline">طلباتي</span>
           </button>
 
@@ -73,11 +73,17 @@ export default function Header() {
             type="button"
             onClick={() => setIsCartOpen(true)}
             aria-label="فتح سلة المشتريات"
-            className="relative min-h-[44px] px-3 sm:px-3.5 inline-flex items-center justify-center gap-2 rounded-xl bg-[#1C1917] text-[#FFFFFF] hover:bg-[#272017] transition-colors text-xs sm:text-sm font-bold"
+            className="relative min-h-[44px] px-3 sm:px-3.5 inline-flex items-center justify-center gap-2 rounded-xl bg-[#111827] text-[#FFFFFF] hover:bg-[#1F2937] transition-colors text-xs sm:text-sm font-bold"
           >
             <ShoppingBag className="w-4 h-4 text-[#F59E0B]" />
             <span className="hidden sm:inline">السلة</span>
-            <span className="min-w-[22px] h-[22px] px-1.5 rounded-full bg-[#B45309] text-[#FFFFFF] text-xs font-extrabold inline-flex items-center justify-center">
+            <span
+              style={{
+                backgroundColor: 'var(--ms-primary, #D97706)',
+                color: 'var(--ms-primary-text, #FFFFFF)'
+              }}
+              className="min-w-[22px] h-[22px] px-1.5 rounded-full text-xs font-extrabold inline-flex items-center justify-center"
+            >
               {cartCount}
             </span>
           </button>

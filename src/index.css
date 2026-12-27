@@ -6,8 +6,8 @@
   html,
   body {
     font-family: 'Cairo', system-ui, -apple-system, sans-serif;
-    background-color: #F8F7F4;
-    color: #1C1917;
+    background-color: #F8F9FA;
+    color: #111827;
     overflow-x: hidden;
     scroll-behavior: smooth;
   }
@@ -35,4 +35,13 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+.ms-primary-btn {
+  background-color: var(--ms-primary, #D97706);
+  color: var(--ms-primary-text, #FFFFFF);
+}
+
+.ms-primary-btn:hover {
+  background-color: #B45309;
 }

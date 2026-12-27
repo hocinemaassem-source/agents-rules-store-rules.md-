@@ -145,7 +145,7 @@ export default function ProductDetailPage() {
         {/* Product Image & Details */}
         <div className="lg:col-span-6 space-y-5">
           <div className="space-y-3">
-            <div className="relative rounded-3xl bg-[#EAE6DF] border border-[#E8E5DF] aspect-square overflow-hidden flex items-center justify-center p-6 sm:p-10">
+            <div className="relative rounded-3xl bg-[#F3F4F6] border border-[#E5E7EB] aspect-square overflow-hidden flex items-center justify-center p-6 sm:p-10">
               <img
                 src={(product.images && product.images[activeImageIndex]) || product.image}
                 alt={product.name}
@@ -153,17 +153,23 @@ export default function ProductDetailPage() {
                 className="w-full h-full object-contain"
               />
               {product.discountPercent > 0 && (
-                <span className="absolute top-4 right-4 px-3 py-1.5 rounded-xl bg-[#B45309] text-[#FFFFFF] text-xs font-extrabold shadow-sm">
+                <span
+                  style={{
+                    backgroundColor: 'var(--ms-primary, #D97706)',
+                    color: 'var(--ms-primary-text, #FFFFFF)'
+                  }}
+                  className="absolute top-4 right-4 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-sm"
+                >
                   تخفيض -{product.discountPercent}%
                 </span>
               )}
               {!isInStock ? (
-                <span className="absolute bottom-4 right-4 left-4 text-center px-3 py-2 rounded-xl bg-[#1C1917]/90 text-[#FDE68A] border border-[#F59E0B]/40 text-xs sm:text-sm font-extrabold backdrop-blur-sm">
+                <span className="absolute bottom-4 right-4 left-4 text-center px-3 py-2 rounded-xl bg-[#475569] text-[#FFFFFF] text-xs sm:text-sm font-extrabold shadow-sm">
                   {outOfStockLabel}
                 </span>
               ) : (
                 product.badge && (
-                  <span className="absolute top-4 left-4 px-3 py-1.5 rounded-xl bg-[#1C1917] text-[#FDE68A] text-xs font-bold">
+                  <span className="absolute top-4 left-4 px-3 py-1.5 rounded-xl bg-[#111827] text-[#FDE68A] text-xs font-bold">
                     {product.badge}
                   </span>
                 )
@@ -178,10 +184,10 @@ export default function ProductDetailPage() {
                     type="button"
                     onClick={() => setActiveImageIndex(idx)}
                     aria-label={`عرض صورة ${idx + 1}`}
-                    className={`w-16 h-16 shrink-0 rounded-xl bg-[#EAE6DF] p-1 border-2 transition-all ${
+                    className={`w-16 h-16 shrink-0 rounded-xl bg-[#F3F4F6] p-1 border-2 transition-all ${
                       activeImageIndex === idx
-                        ? 'border-[#B45309] ring-2 ring-[#B45309]/25'
-                        : 'border-[#E8E5DF] opacity-80 hover:opacity-100'
+                        ? 'border-[#D97706] ring-2 ring-[#D97706]/25'
+                        : 'border-[#E5E7EB] opacity-80 hover:opacity-100'
                     }`}
                   >
                     <img
@@ -196,48 +202,50 @@ export default function ProductDetailPage() {
             )}
           </div>
 
-          <div className="bg-[#FFFFFF] border border-[#E8E5DF] rounded-2xl p-4 sm:p-6 space-y-4">
+          <div className="bg-[#FFFFFF] border border-[#E5E7EB] rounded-2xl p-4 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="px-2.5 py-1 rounded-lg bg-[#F8F7F4] border border-[#E8E5DF] font-bold text-[#57534E]">
+              <span className="px-2.5 py-1 rounded-lg bg-[#F8F9FA] border border-[#E5E7EB] font-bold text-[#6B7280]">
                 {product.category}
               </span>
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1 font-extrabold text-[#1C1917]">
+                <span className="inline-flex items-center gap-1 font-extrabold text-[#111827]">
                   <Star className="w-4 h-4 fill-[#F59E0B] text-[#F59E0B]" />
                   {product.rating} ({product.reviewsCount} تقييم)
                 </span>
                 {isInStock ? (
                   <span className="text-[#059669] font-bold">متوفر ({product.stock} قطعة)</span>
                 ) : (
-                  <span className="text-[#B45309] font-extrabold">{outOfStockLabel}</span>
+                  <span className="px-2 py-0.5 rounded-md bg-[#475569] text-[#FFFFFF] text-[11px] font-bold">
+                    {outOfStockLabel}
+                  </span>
                 )}
               </div>
             </div>
 
-            <h1 className="text-xl sm:text-2xl font-black text-[#1C1917] leading-snug">
+            <h1 className="text-xl sm:text-2xl font-black text-[#111827] leading-snug">
               {product.name}
             </h1>
 
             <div className="flex items-baseline gap-3">
-              <span className="text-2xl sm:text-3xl font-black text-[#B45309]">
+              <span className="text-2xl sm:text-3xl font-black text-[#111827]">
                 {formatDzd(product.price)}
               </span>
               {product.oldPrice > product.price && (
-                <span className="text-sm sm:text-base text-[#57534E] line-through">
+                <span className="text-sm sm:text-base text-[#6B7280] line-through">
                   {formatDzd(product.oldPrice)}
                 </span>
               )}
             </div>
 
-            <p className="text-xs sm:text-sm text-[#57534E] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#6B7280] leading-relaxed">
               {product.description}
             </p>
 
             {/* Variants (only when inStock) */}
             {isInStock && product.variants?.colors?.length > 0 && (
               <div className="space-y-2">
-                <div className="text-xs font-extrabold text-[#1C1917]">
-                  اللون المختار: <span className="text-[#B45309]">{selectedColor}</span>
+                <div className="text-xs font-extrabold text-[#111827]">
+                  اللون المختار: <span className="text-[#D97706]">{selectedColor}</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {product.variants.colors.map((color) => {
@@ -249,8 +257,8 @@ export default function ProductDetailPage() {
                         onClick={() => setSelectedColor(color)}
                         className={`min-h-[44px] px-3.5 rounded-xl text-xs font-bold border transition-colors ${
                           active
-                            ? 'bg-[#1C1917] text-[#FFFFFF] border-[#1C1917]'
-                            : 'bg-[#F8F7F4] text-[#1C1917] border-[#E8E5DF] hover:border-[#B45309]'
+                            ? 'bg-[#111827] text-[#FFFFFF] border-[#111827]'
+                            : 'bg-[#F8F9FA] text-[#111827] border-[#E5E7EB] hover:border-[#D97706]'
                         }`}
                       >
                         {color}
@@ -263,8 +271,8 @@ export default function ProductDetailPage() {
 
             {isInStock && product.variants?.sizes?.length > 0 && (
               <div className="space-y-2">
-                <div className="text-xs font-extrabold text-[#1C1917]">
-                  المقاس / الإصدار: <span className="text-[#B45309]">{selectedSize}</span>
+                <div className="text-xs font-extrabold text-[#111827]">
+                  المقاس / الإصدار: <span className="text-[#D97706]">{selectedSize}</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {product.variants.sizes.map((size) => {
@@ -276,8 +284,8 @@ export default function ProductDetailPage() {
                         onClick={() => setSelectedSize(size)}
                         className={`min-h-[44px] px-3.5 rounded-xl text-xs font-bold border transition-colors ${
                           active
-                            ? 'bg-[#1C1917] text-[#FFFFFF] border-[#1C1917]'
-                            : 'bg-[#F8F7F4] text-[#1C1917] border-[#E8E5DF] hover:border-[#B45309]'
+                            ? 'bg-[#111827] text-[#FFFFFF] border-[#111827]'
+                            : 'bg-[#F8F9FA] text-[#111827] border-[#E5E7EB] hover:border-[#D97706]'
                         }`}
                       >
                         {size}
@@ -291,23 +299,23 @@ export default function ProductDetailPage() {
             {/* Quantity & Add to Cart (only when inStock) */}
             {isInStock && (
               <div className="pt-2 flex flex-wrap items-center gap-3">
-                <div className="inline-flex items-center rounded-xl border border-[#E8E5DF] bg-[#F8F7F4] p-1">
+                <div className="inline-flex items-center rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-1">
                   <button
                     type="button"
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                     aria-label="إنقاص الكمية"
-                    className="w-10 h-10 rounded-lg hover:bg-[#EAE6DF] inline-flex items-center justify-center text-[#1C1917]"
+                    className="w-10 h-10 rounded-lg hover:bg-[#F3F4F6] inline-flex items-center justify-center text-[#111827]"
                   >
                     <Minus className="w-4 h-4" />
                   </button>
-                  <span className="w-10 text-center text-sm font-black text-[#1C1917]" data-testid="product-qty">
+                  <span className="w-10 text-center text-sm font-black text-[#111827]" data-testid="product-qty">
                     {quantity}
                   </span>
                   <button
                     type="button"
                     onClick={() => setQuantity((q) => Math.min(product.stock || 10, q + 1))}
                     aria-label="زيادة الكمية"
-                    className="w-10 h-10 rounded-lg hover:bg-[#EAE6DF] inline-flex items-center justify-center text-[#1C1917]"
+                    className="w-10 h-10 rounded-lg hover:bg-[#F3F4F6] inline-flex items-center justify-center text-[#111827]"
                   >
                     <Plus className="w-4 h-4" />
                   </button>
@@ -322,20 +330,20 @@ export default function ProductDetailPage() {
                       quantity
                     })
                   }
-                  className="flex-1 min-h-[48px] px-4 rounded-xl border border-[#1C1917] bg-[#FFFFFF] hover:bg-[#F8F7F4] text-[#1C1917] text-sm font-extrabold inline-flex items-center justify-center gap-2 transition-colors"
+                  className="flex-1 min-h-[48px] px-4 rounded-xl border border-[#111827] bg-[#FFFFFF] hover:bg-[#F8F9FA] text-[#111827] text-sm font-extrabold inline-flex items-center justify-center gap-2 transition-colors"
                 >
-                  <ShoppingBag className="w-4 h-4 text-[#B45309]" />
+                  <ShoppingBag className="w-4 h-4 text-[#D97706]" />
                   <span>أضف إلى السلة</span>
                 </button>
               </div>
             )}
 
             {specList.length > 0 && (
-              <div className="pt-4 border-t border-[#E8E5DF] space-y-2">
-                <h2 className="text-xs font-extrabold text-[#1C1917]">أبرز المواصفات والمميزات</h2>
+              <div className="pt-4 border-t border-[#E5E7EB] space-y-2">
+                <h2 className="text-xs font-extrabold text-[#111827]">أبرز المواصفات والمميزات</h2>
                 <ul className="space-y-1.5">
                   {specList.map((feat) => (
-                    <li key={feat} className="flex items-start gap-2 text-xs sm:text-sm text-[#57534E]">
+                    <li key={feat} className="flex items-start gap-2 text-xs sm:text-sm text-[#6B7280]">
                       <Check className="w-4 h-4 text-[#059669] shrink-0 mt-0.5" />
                       <span>{feat}</span>
                     </li>
@@ -349,17 +357,17 @@ export default function ProductDetailPage() {
         {/* Direct COD Checkout Panel OR Out-of-Stock Notify Panel */}
         <div className="lg:col-span-6 lg:sticky lg:top-20">
           {!isInStock ? (
-            <div className="bg-[#FFFFFF] border border-[#E8E5DF] rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] text-xs font-extrabold">
+            <div className="bg-[#FFFFFF] border border-[#E5E7EB] rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#475569] text-[#FFFFFF] text-xs font-extrabold">
                 <Bell className="w-4 h-4" />
                 <span>{outOfStockLabel}</span>
               </div>
 
               <div className="space-y-1.5">
-                <h2 className="text-base sm:text-lg font-black text-[#1C1917]">
+                <h2 className="text-base sm:text-lg font-black text-[#111827]">
                   نفدت الدفعة الحالية — احجز أولويتك في الدفعة القادمة
                 </h2>
-                <p className="text-xs sm:text-sm text-[#57534E] leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#6B7280] leading-relaxed">
                   بسبب الإقبال الكبير على <strong>{product.name}</strong>، نفدت الكمية مؤقتاً. اضغط
                   على الزر أدناه لإرسال رسالة واتساب جاهزة وسنُعلمك فور وصول الدفعة الجديدة بالسعر
                   نفسه ({formatDzd(product.price)}).
@@ -371,15 +379,15 @@ export default function ProductDetailPage() {
                 target="_blank"
                 rel="noopener noreferrer"
                 data-testid="detail-notify-me-btn"
-                className="w-full min-h-[48px] px-5 rounded-xl bg-[#059669] hover:bg-[#047857] text-[#FFFFFF] text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-sm transition-colors"
+                className="w-full min-h-[48px] px-5 rounded-xl bg-[#FFFBEB] hover:bg-[#FEF3C7] active:bg-[#FEF3C7] border border-[#D97706] text-[#B45309] text-sm font-extrabold inline-flex items-center justify-center gap-2 transition-colors"
               >
-                <Bell className="w-4 h-4" />
-                <span>🔔 أخبرني عند التوفر عبر واتساب</span>
+                <Bell className="w-4 h-4 text-[#B45309]" />
+                <span>أخبرني عند التوفر عبر واتساب</span>
               </a>
 
-              <div className="pt-2 grid grid-cols-2 gap-2 text-[11px] text-[#57534E]">
+              <div className="pt-2 grid grid-cols-2 gap-2 text-[11px] text-[#6B7280]">
                 <div className="flex items-center gap-1.5">
-                  <Truck className="w-3.5 h-3.5 text-[#B45309] shrink-0" />
+                  <Truck className="w-3.5 h-3.5 text-[#D97706] shrink-0" />
                   <span>توصيل إلى 69 ولاية</span>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -394,17 +402,17 @@ export default function ProductDetailPage() {
               onReset={() => setConfirmedOrder(null)}
             />
           ) : (
-            <div className="bg-[#FFFFFF] border border-[#E8E5DF] rounded-2xl p-4 sm:p-6 shadow-sm space-y-4">
-              <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E8E5DF]">
+            <div className="bg-[#FFFFFF] border border-[#E5E7EB] rounded-2xl p-4 sm:p-6 shadow-sm space-y-4">
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E5E7EB]">
                 <div>
-                  <h2 className="text-base sm:text-lg font-black text-[#1C1917]">
+                  <h2 className="text-base sm:text-lg font-black text-[#111827]">
                     استمارة الطلب السريع (الدفع عند الاستلام)
                   </h2>
-                  <p className="text-xs text-[#57534E] mt-0.5">
+                  <p className="text-xs text-[#6B7280] mt-0.5">
                     املأ معلوماتك أدناه وسنتصل بك لتأكيد الشحن إلى ولايتك.
                   </p>
                 </div>
-                <span className="px-2.5 py-1 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-[11px] font-extrabold text-[#B45309] shrink-0">
+                <span className="px-2.5 py-1 rounded-lg bg-[#FFFBEB] border border-[#D97706]/40 text-[11px] font-extrabold text-[#B45309] shrink-0">
                   69 ولاية
                 </span>
               </div>
@@ -415,9 +423,9 @@ export default function ProductDetailPage() {
                 submitLabel="تأكيد الطلب الآن — الدفع عند الاستلام"
               />
 
-              <div className="pt-2 grid grid-cols-2 gap-2 text-[11px] text-[#57534E]">
+              <div className="pt-2 grid grid-cols-2 gap-2 text-[11px] text-[#6B7280]">
                 <div className="flex items-center gap-1.5">
-                  <Truck className="w-3.5 h-3.5 text-[#B45309] shrink-0" />
+                  <Truck className="w-3.5 h-3.5 text-[#D97706] shrink-0" />
                   <span>توصيل خلال 24–72 ساعة</span>
                 </div>
                 <div className="flex items-center gap-1.5">

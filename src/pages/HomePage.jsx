@@ -124,20 +124,21 @@ export default function HomePage() {
       <section
         data-testid="store-hero"
         style={{
+          backgroundColor: 'var(--ms-hero-start, #111827)',
           backgroundImage:
-            'linear-gradient(135deg, var(--ms-hero-start, #272017) 0%, var(--ms-hero-end, #12100E) 100%)',
+            'radial-gradient(circle at 50% 35%, rgba(217, 119, 6, 0.16), transparent 65%), linear-gradient(135deg, var(--ms-hero-start, #111827) 0%, var(--ms-hero-end, #111827) 100%)',
           color: 'var(--ms-hero-text, #FFFFFF)'
         }}
         className="relative overflow-hidden"
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-[#F59E0B]/15 blur-3xl"
+          className="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-[#D97706]/15 blur-3xl"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 -right-24 w-80 h-80 rounded-full opacity-20 blur-3xl"
-          style={{ backgroundColor: 'var(--ms-primary, #B45309)' }}
+          className="pointer-events-none absolute -bottom-24 -right-24 w-80 h-80 rounded-full opacity-15 blur-3xl"
+          style={{ backgroundColor: 'var(--ms-primary, #D97706)' }}
         />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
@@ -145,7 +146,7 @@ export default function HomePage() {
             {storeSettings?.heroBadgeEnabled !== false && (
               <div
                 data-testid="hero-badge"
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-[#F59E0B]/40 text-[#FDE68A] text-xs sm:text-sm font-bold"
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-[#D97706]/45 text-[#FDE68A] text-xs sm:text-sm font-bold"
               >
                 <Sparkles className="w-4 h-4 text-[#F59E0B] shrink-0" />
                 <span>
@@ -156,14 +157,14 @@ export default function HomePage() {
 
             <h1
               data-testid="hero-title"
-              className="text-2xl sm:text-4xl lg:text-5xl font-black leading-tight tracking-tight"
+              className="text-2xl sm:text-4xl lg:text-5xl font-black leading-tight tracking-tight text-[#FFFFFF]"
             >
               {storeSettings?.heroTitle || 'أناقة وجودة مختارة بعناية، وتوصيل سريع إلى 69 ولاية'}
             </h1>
 
             <p
               data-testid="hero-subtitle"
-              className="text-sm sm:text-base opacity-85 leading-relaxed max-w-2xl"
+              className="text-sm sm:text-base text-[#F3F4F6]/90 leading-relaxed max-w-2xl"
             >
               {storeSettings?.heroSubtitle ||
                 'اطلب بثقة تامة من متجر معصم بدون بطاقة بنكية — عاين منتجك قبل الدفع.'}
@@ -175,11 +176,7 @@ export default function HomePage() {
                   <a
                     href="#catalog"
                     data-testid="hero-cta-btn"
-                    style={{
-                      backgroundColor: 'var(--ms-primary, #B45309)',
-                      color: 'var(--ms-primary-text, #FFFFFF)'
-                    }}
-                    className="min-h-[48px] px-6 rounded-xl hover:opacity-95 text-sm sm:text-base font-extrabold inline-flex items-center gap-2 shadow-lg shadow-black/25 transition-opacity"
+                    className="ms-primary-btn min-h-[48px] px-6 rounded-xl text-sm sm:text-base font-extrabold inline-flex items-center gap-2 shadow-lg shadow-black/25 transition-colors"
                   >
                     <span>{storeSettings?.heroCtaLabel || 'تصفح العروض الآن'}</span>
                     <ArrowDown className="w-4 h-4" />
@@ -229,19 +226,19 @@ export default function HomePage() {
             {allFeatureCards.map(({ icon: Icon, title, desc }, idx) => (
               <div
                 key={`${title}-${idx}`}
-                className="p-3.5 sm:p-4 rounded-2xl bg-[#FFFFFF] border border-[#E8E5DF] flex items-start gap-3"
+                className="p-3.5 sm:p-4 rounded-2xl bg-[#FFFFFF] border border-[#E5E7EB] flex items-start gap-3"
               >
                 <div
-                  style={{ color: 'var(--ms-primary, #B45309)' }}
-                  className="w-10 h-10 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] flex items-center justify-center shrink-0"
+                  style={{ color: 'var(--ms-primary, #D97706)' }}
+                  className="w-10 h-10 rounded-xl bg-[#FFFBEB] border border-[#D97706]/30 flex items-center justify-center shrink-0"
                 >
                   <Icon className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <h2 className="text-xs sm:text-sm font-extrabold text-[#1C1917] leading-snug">
+                  <h2 className="text-xs sm:text-sm font-extrabold text-[#111827] leading-snug">
                     {title}
                   </h2>
-                  <p className="text-[11px] sm:text-xs text-[#57534E] mt-0.5 leading-relaxed">
+                  <p className="text-[11px] sm:text-xs text-[#6B7280] mt-0.5 leading-relaxed">
                     {desc}
                   </p>
                 </div>
@@ -255,20 +252,20 @@ export default function HomePage() {
       <section id="catalog" className="max-w-7xl mx-auto px-3 sm:px-6 space-y-5">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <h2 className="text-xl sm:text-2xl font-black text-[#1C1917]">منتجات متجر معصم المختارة</h2>
-            <p className="text-xs sm:text-sm text-[#57534E] mt-1">
+            <h2 className="text-xl sm:text-2xl font-black text-[#111827]">منتجات متجر معصم المختارة</h2>
+            <p className="text-xs sm:text-sm text-[#6B7280] mt-1">
               اضغط على «طلب سريع» لتأكيد طلبك مباشرة خلال 30 ثانية بدون تسجيل حساب.
             </p>
           </div>
 
           <div className="relative w-full md:w-72">
-            <Search className="w-4 h-4 text-[#57534E] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#6B7280] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="ابحث في المنتجات..."
-              className="w-full min-h-[44px] pr-10 pl-3 rounded-xl border border-[#E8E5DF] bg-[#FFFFFF] text-sm text-[#1C1917] placeholder:text-[#57534E] focus:outline-none focus:ring-2 focus:ring-[#B45309]/25 focus:border-[#B45309]"
+              className="w-full min-h-[44px] pr-10 pl-3 rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] text-sm text-[#111827] placeholder:text-[#6B7280] focus:outline-none focus:ring-2 focus:ring-[#D97706]/25 focus:border-[#D97706]"
             />
           </div>
         </div>
@@ -284,8 +281,8 @@ export default function HomePage() {
                 onClick={() => setSelectedCategory(category)}
                 className={`min-h-[44px] px-4 rounded-xl text-xs sm:text-sm font-bold shrink-0 transition-colors border ${
                   active
-                    ? 'bg-[#1C1917] text-[#FFFFFF] border-[#1C1917]'
-                    : 'bg-[#FFFFFF] text-[#57534E] border-[#E8E5DF] hover:border-[#B45309]/50 hover:text-[#1C1917]'
+                    ? 'bg-[#111827] text-[#FFFFFF] border-[#111827]'
+                    : 'bg-[#FFFFFF] text-[#4B5563] border-[#E5E7EB] hover:border-[#D97706]/60 hover:text-[#111827]'
                 }`}
               >
                 {category}
@@ -300,14 +297,14 @@ export default function HomePage() {
             {Array.from({ length: 8 }).map((_, idx) => (
               <div
                 key={idx}
-                className="bg-[#FFFFFF] border border-[#E8E5DF] rounded-2xl overflow-hidden animate-pulse"
+                className="bg-[#FFFFFF] border border-[#E5E7EB] rounded-2xl overflow-hidden animate-pulse"
               >
-                <div className="aspect-square bg-[#EAE6DF]" />
+                <div className="aspect-square bg-[#F3F4F6]" />
                 <div className="p-3 sm:p-4 space-y-2.5">
-                  <div className="h-3 bg-[#EAE6DF] rounded w-1/3" />
-                  <div className="h-4 bg-[#EAE6DF] rounded w-5/6" />
-                  <div className="h-4 bg-[#EAE6DF] rounded w-1/2" />
-                  <div className="h-10 bg-[#EAE6DF] rounded-xl w-full" />
+                  <div className="h-3 bg-[#F3F4F6] rounded w-1/3" />
+                  <div className="h-4 bg-[#F3F4F6] rounded w-5/6" />
+                  <div className="h-4 bg-[#F3F4F6] rounded w-1/2" />
+                  <div className="h-10 bg-[#F3F4F6] rounded-xl w-full" />
                 </div>
               </div>
             ))}
@@ -317,18 +314,14 @@ export default function HomePage() {
         {status === 'error' && (
           <div className="p-8 rounded-2xl bg-[#FFFFFF] border border-red-200 text-center space-y-3">
             <AlertCircle className="w-9 h-9 text-red-600 mx-auto" />
-            <h3 className="text-base font-extrabold text-[#1C1917]">تعذر تحميل المنتجات حالياً</h3>
-            <p className="text-xs sm:text-sm text-[#57534E]">
+            <h3 className="text-base font-extrabold text-[#111827]">تعذر تحميل المنتجات حالياً</h3>
+            <p className="text-xs sm:text-sm text-[#6B7280]">
               يرجى التحقق من الاتصال والمحاولة مجدداً.
             </p>
             <button
               type="button"
               onClick={fetchProducts}
-              style={{
-                backgroundColor: 'var(--ms-primary, #B45309)',
-                color: 'var(--ms-primary-text, #FFFFFF)'
-              }}
-              className="min-h-[44px] px-5 rounded-xl text-sm font-bold inline-flex items-center gap-2"
+              className="ms-primary-btn min-h-[44px] px-5 rounded-xl text-sm font-bold inline-flex items-center gap-2 transition-colors"
             >
               <RefreshCw className="w-4 h-4" />
               <span>إعادة المحاولة</span>
@@ -337,10 +330,10 @@ export default function HomePage() {
         )}
 
         {status === 'ready' && filteredProducts.length === 0 && (
-          <div className="p-8 rounded-2xl bg-[#FFFFFF] border border-[#E8E5DF] text-center space-y-3">
-            <Search className="w-9 h-9 text-[#57534E] mx-auto opacity-60" />
-            <h3 className="text-base font-extrabold text-[#1C1917]">لا توجد منتجات مطابقة لبحثك</h3>
-            <p className="text-xs sm:text-sm text-[#57534E]">
+          <div className="p-8 rounded-2xl bg-[#FFFFFF] border border-[#E5E7EB] text-center space-y-3">
+            <Search className="w-9 h-9 text-[#6B7280] mx-auto opacity-60" />
+            <h3 className="text-base font-extrabold text-[#111827]">لا توجد منتجات مطابقة لبحثك</h3>
+            <p className="text-xs sm:text-sm text-[#6B7280]">
               جرب كلمة بحث أخرى أو تصفح جميع الفئات المتاحة.
             </p>
             <button
@@ -349,7 +342,7 @@ export default function HomePage() {
                 setSelectedCategory('الكل');
                 setSearchQuery('');
               }}
-              className="min-h-[44px] px-5 rounded-xl bg-[#1C1917] hover:bg-[#272017] text-[#FFFFFF] text-xs sm:text-sm font-bold"
+              className="min-h-[44px] px-5 rounded-xl bg-[#111827] hover:bg-[#1F2937] text-[#FFFFFF] text-xs sm:text-sm font-bold"
             >
               عرض كل المنتجات
             </button>
@@ -367,13 +360,13 @@ export default function HomePage() {
 
       {/* HOW TO ORDER IN 3 STEPS */}
       <section className="max-w-7xl mx-auto px-3 sm:px-6">
-        <div className="bg-[#FFFFFF] border border-[#E8E5DF] rounded-3xl p-5 sm:p-8 space-y-6">
+        <div className="bg-[#FFFFFF] border border-[#E5E7EB] rounded-3xl p-5 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-lg sm:text-2xl font-black text-[#1C1917]">
+              <h2 className="text-lg sm:text-2xl font-black text-[#111827]">
                 كيف تطلب من متجر معصم في 3 خطوات؟
               </h2>
-              <p className="text-xs sm:text-sm text-[#57534E] mt-1">
+              <p className="text-xs sm:text-sm text-[#6B7280] mt-1">
                 تجربة شراء جزائرية بسيطة، سريعة ومضمونة 100%.
               </p>
             </div>
@@ -382,14 +375,14 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={handleCopyPromo}
-                className="p-3.5 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] hover:border-[#B45309] transition-colors flex items-center justify-between sm:justify-start gap-3 text-right"
+                className="p-3.5 rounded-2xl bg-[#FFFBEB] border border-[#D97706] hover:bg-[#FEF3C7] transition-colors flex items-center justify-between sm:justify-start gap-3 text-right"
               >
                 <div>
-                  <div className="text-[11px] font-bold text-[#92400E]">
+                  <div className="text-[11px] font-bold text-[#B45309]">
                     كود خصم {promoDiscount > 0 ? `${promoDiscount}%` : 'خاص'}
                   </div>
                   <div
-                    style={{ color: 'var(--ms-primary, #B45309)' }}
+                    style={{ color: 'var(--ms-primary, #D97706)' }}
                     className="text-base font-black tracking-wider"
                     dir="ltr"
                   >
@@ -398,7 +391,7 @@ export default function HomePage() {
                 </div>
                 <span
                   style={{
-                    backgroundColor: 'var(--ms-primary, #B45309)',
+                    backgroundColor: 'var(--ms-primary, #D97706)',
                     color: 'var(--ms-primary-text, #FFFFFF)'
                   }}
                   className="min-h-[36px] min-w-[36px] rounded-xl inline-flex items-center justify-center"
@@ -429,13 +422,13 @@ export default function HomePage() {
             ].map((item) => (
               <div
                 key={item.step}
-                className="p-4 sm:p-5 rounded-2xl bg-[#F8F7F4] border border-[#E8E5DF] space-y-2"
+                className="p-4 sm:p-5 rounded-2xl bg-[#F8F9FA] border border-[#E5E7EB] space-y-2"
               >
-                <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#1C1917] text-[#F59E0B] text-sm font-black">
+                <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#111827] text-[#F59E0B] text-sm font-black">
                   {item.step}
                 </span>
-                <h3 className="text-sm sm:text-base font-extrabold text-[#1C1917]">{item.title}</h3>
-                <p className="text-xs sm:text-sm text-[#57534E] leading-relaxed">{item.desc}</p>
+                <h3 className="text-sm sm:text-base font-extrabold text-[#111827]">{item.title}</h3>
+                <p className="text-xs sm:text-sm text-[#6B7280] leading-relaxed">{item.desc}</p>
               </div>
             ))}
           </div>

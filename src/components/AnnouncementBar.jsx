@@ -17,7 +17,7 @@ export default function AnnouncementBar() {
     <div
       data-testid="announcement-bar"
       style={{
-        backgroundColor: 'var(--ms-announce-bg, #1C1917)',
+        backgroundColor: 'var(--ms-announce-bg, #111827)',
         color: 'var(--ms-announce-text, #FFFFFF)'
       }}
       className="text-xs sm:text-sm py-2.5 px-3 border-b border-white/10"

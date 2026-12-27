@@ -36,7 +36,7 @@ function PreviewBanner() {
   return (
     <div
       data-testid="preview-mode-bar"
-      className="sticky top-0 z-50 bg-[#1C1917] text-[#FFFFFF] border-b border-[#F59E0B]/40 safe-top"
+      className="sticky top-0 z-50 bg-[#111827] text-[#FFFFFF] border-b border-[#D97706]/40 safe-top"
     >
       <div className="max-w-7xl mx-auto px-3 sm:px-6 min-h-[48px] flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-[#FDE68A] min-w-0">
@@ -47,7 +47,7 @@ function PreviewBanner() {
         <Link
           to="/admin"
           data-testid="return-to-admin-btn"
-          className="min-h-[38px] px-3.5 rounded-xl bg-[#B45309] hover:bg-[#92400E] text-[#FFFFFF] text-xs font-extrabold inline-flex items-center justify-center shrink-0 transition-colors"
+          className="min-h-[38px] px-3.5 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-[#FFFFFF] text-xs font-extrabold inline-flex items-center justify-center shrink-0 transition-colors"
         >
           العودة للإدارة ←
         </Link>
@@ -125,13 +125,13 @@ function AppShell() {
   const showStoreChrome = !isAdminRoute;
 
   const themeStyle = {
-    '--ms-primary': storeSettings.primaryColor || '#B45309',
+    '--ms-primary': storeSettings.primaryColor || '#D97706',
     '--ms-primary-text': storeSettings.primaryTextColor || '#FFFFFF',
-    '--ms-bg': storeSettings.backgroundColor || '#F8F7F4',
-    '--ms-hero-start': storeSettings.heroBgStart || '#272017',
-    '--ms-hero-end': storeSettings.heroBgEnd || '#12100E',
+    '--ms-bg': storeSettings.backgroundColor || '#F8F9FA',
+    '--ms-hero-start': storeSettings.heroBgStart || '#111827',
+    '--ms-hero-end': storeSettings.heroBgEnd || '#111827',
     '--ms-hero-text': storeSettings.heroTextColor || '#FFFFFF',
-    '--ms-announce-bg': storeSettings.announcementBg || '#1C1917',
+    '--ms-announce-bg': storeSettings.announcementBg || '#111827',
     '--ms-announce-text': storeSettings.announcementTextColor || '#FFFFFF'
   };
 
@@ -139,9 +139,9 @@ function AppShell() {
     <div
       style={{
         ...themeStyle,
-        backgroundColor: showStoreChrome ? 'var(--ms-bg)' : '#F8F7F4'
+        backgroundColor: showStoreChrome ? 'var(--ms-bg)' : '#F8F9FA'
       }}
-      className="min-h-screen flex flex-col text-[#1C1917] overflow-x-hidden"
+      className="min-h-screen flex flex-col text-[#111827] overflow-x-hidden"
     >
       {isPreviewRoute && <PreviewBanner />}
       {showStoreChrome && <AnnouncementBar />}
