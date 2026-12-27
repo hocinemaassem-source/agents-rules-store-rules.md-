@@ -10,7 +10,7 @@ export default function ToastContainer() {
   return (
     <div
       aria-live="polite"
-      className="fixed bottom-4 left-4 right-4 sm:right-auto sm:left-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"
+      className="fixed bottom-20 sm:bottom-5 left-4 right-4 sm:right-auto sm:left-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"
     >
       {toasts.map((toast) => {
         const styles =

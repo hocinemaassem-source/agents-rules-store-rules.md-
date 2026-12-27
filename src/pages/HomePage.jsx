@@ -19,9 +19,11 @@ import ProductCard from '../components/ProductCard';
 import { useStore } from '../context/StoreContext';
 
 const CATEGORIES = ['الكل', 'ساعات', 'إلكترونيات', 'إكسسوارات', 'أدوات منزلية'];
+const TRUST_PILL_ICONS = [Truck, Banknote, RotateCcw];
+const FEATURE_CARD_ICONS = [Truck, ShieldCheck];
 
 export default function HomePage() {
-  const { searchQuery, setSearchQuery, showToast } = useStore();
+  const { searchQuery, setSearchQuery, showToast, storeSettings } = useStore();
   const [products, setProducts] = useState([]);
   const [status, setStatus] = useState('loading'); // loading | ready | error
   const [selectedCategory, setSelectedCategory] = useState('الكل');
@@ -55,127 +57,178 @@ export default function HomePage() {
     });
   }, [products, selectedCategory, searchQuery]);
 
+  const promoCode = String(storeSettings?.promoCode || '').trim().toUpperCase();
+  const promoDiscount = Number(storeSettings?.promoDiscountPercent || 0);
+  const isPromoActive = Boolean(storeSettings?.promoEnabled && promoCode.length > 0);
+  const promoButtonLabel = storeSettings?.promoButtonLabel || 'نسخ الكود';
+
   const handleCopyPromo = async () => {
+    if (!isPromoActive) return;
     try {
       if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText('WELCOME10');
+        await navigator.clipboard.writeText(promoCode);
       }
-      showToast('تم نسخ كود الخصم WELCOME10 — استخدمه عند إتمام الطلب!', 'success');
+      showToast(`تم نسخ كود الخصم ${promoCode} — استخدمه عند إتمام الطلب!`, 'success');
     } catch {
-      showToast('كود الخصم: WELCOME10 (خصم 10%)', 'info');
+      showToast(`كود الخصم: ${promoCode}`, 'info');
     }
   };
 
+  const activeTrustPills = (storeSettings?.heroTrustPills || [])
+    .map((pill, idx) => ({ ...pill, icon: TRUST_PILL_ICONS[idx] || Truck, idx }))
+    .filter((pill) => pill.enabled !== false && pill.text?.trim());
+
+  const customFeatureCards = (storeSettings?.featureCards || [])
+    .map((card, idx) => ({ ...card, icon: FEATURE_CARD_ICONS[idx] || Truck, idx }))
+    .filter((card) => card.enabled !== false);
+
+  const staticFeatureCards = [
+    {
+      icon: PackageCheck,
+      title: 'تغليف آمن ومحكم',
+      desc: 'فحص شامل لكل منتج قبل الشحن'
+    },
+    {
+      icon: CheckCircle2,
+      title: 'تأكيد سريع بالهاتف',
+      desc: 'خدمة زبائن متوفرة طيلة أيام الأسبوع'
+    }
+  ];
+
+  const allFeatureCards = [...customFeatureCards, ...staticFeatureCards];
+
   return (
     <div className="space-y-8 sm:space-y-12 pb-6">
-      {/* LOCKED DARK GOLD HERO BANNER */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#272017] via-[#1C1917] to-[#12100E] text-[#FFFFFF]">
+      {/* CUSTOMIZABLE HERO BANNER */}
+      <section
+        data-testid="store-hero"
+        style={{
+          backgroundImage:
+            'linear-gradient(135deg, var(--ms-hero-start, #272017) 0%, var(--ms-hero-end, #12100E) 100%)',
+          color: 'var(--ms-hero-text, #FFFFFF)'
+        }}
+        className="relative overflow-hidden"
+      >
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-[#F59E0B]/15 blur-3xl"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-[#B45309]/20 blur-3xl"
+          className="pointer-events-none absolute -bottom-24 -right-24 w-80 h-80 rounded-full opacity-20 blur-3xl"
+          style={{ backgroundColor: 'var(--ms-primary, #B45309)' }}
         />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
           <div className="max-w-3xl space-y-5">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#B45309]/25 border border-[#F59E0B]/40 text-[#FDE68A] text-xs sm:text-sm font-bold">
-              <Sparkles className="w-4 h-4 text-[#F59E0B] shrink-0" />
-              <span>MAASSEM STORE • متجر معصم الرسمي في الجزائر</span>
-            </div>
+            {storeSettings?.heroBadgeEnabled !== false && (
+              <div
+                data-testid="hero-badge"
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-[#F59E0B]/40 text-[#FDE68A] text-xs sm:text-sm font-bold"
+              >
+                <Sparkles className="w-4 h-4 text-[#F59E0B] shrink-0" />
+                <span>
+                  {storeSettings?.heroBadgeText || 'MAASSEM STORE • متجر معصم الرسمي في الجزائر'}
+                </span>
+              </div>
+            )}
 
-            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black leading-tight tracking-tight">
-              أناقة وجودة مختارة بعناية،{' '}
-              <span className="text-[#F59E0B]">وتوصيل سريع إلى 69 ولاية</span>
+            <h1
+              data-testid="hero-title"
+              className="text-2xl sm:text-4xl lg:text-5xl font-black leading-tight tracking-tight"
+            >
+              {storeSettings?.heroTitle || 'أناقة وجودة مختارة بعناية، وتوصيل سريع إلى 69 ولاية'}
             </h1>
 
-            <p className="text-sm sm:text-base text-stone-300 leading-relaxed max-w-2xl">
-              اطلب بثقة تامة من متجر معصم بدون بطاقة بنكية — عاين منتجك قبل الدفع واستفد من خصم
-              ترحيبي 10% باستخدام الكود <strong className="text-[#F59E0B]">WELCOME10</strong>.
+            <p
+              data-testid="hero-subtitle"
+              className="text-sm sm:text-base opacity-85 leading-relaxed max-w-2xl"
+            >
+              {storeSettings?.heroSubtitle ||
+                'اطلب بثقة تامة من متجر معصم بدون بطاقة بنكية — عاين منتجك قبل الدفع.'}
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <a
-                href="#catalog"
-                className="min-h-[48px] px-6 rounded-xl bg-[#B45309] hover:bg-[#92400E] text-[#FFFFFF] text-sm sm:text-base font-extrabold inline-flex items-center gap-2 shadow-lg shadow-black/25 transition-colors"
-              >
-                <span>تصفح العروض الآن</span>
-                <ArrowDown className="w-4 h-4" />
-              </a>
-              <button
-                type="button"
-                onClick={handleCopyPromo}
-                className="min-h-[48px] px-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-[#FDE68A] text-xs sm:text-sm font-bold inline-flex items-center gap-2 backdrop-blur-md transition-colors"
-              >
-                <Tag className="w-4 h-4 text-[#F59E0B]" />
-                <span>نسخ كود WELCOME10</span>
-              </button>
-            </div>
+            {(storeSettings?.heroCtaEnabled !== false || isPromoActive) && (
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                {storeSettings?.heroCtaEnabled !== false && (
+                  <a
+                    href="#catalog"
+                    data-testid="hero-cta-btn"
+                    style={{
+                      backgroundColor: 'var(--ms-primary, #B45309)',
+                      color: 'var(--ms-primary-text, #FFFFFF)'
+                    }}
+                    className="min-h-[48px] px-6 rounded-xl hover:opacity-95 text-sm sm:text-base font-extrabold inline-flex items-center gap-2 shadow-lg shadow-black/25 transition-opacity"
+                  >
+                    <span>{storeSettings?.heroCtaLabel || 'تصفح العروض الآن'}</span>
+                    <ArrowDown className="w-4 h-4" />
+                  </a>
+                )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-3">
-              <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-white/[0.06] border border-white/10 backdrop-blur-md">
-                <Truck className="w-4 h-4 text-[#F59E0B] shrink-0" />
-                <span className="text-xs sm:text-sm font-bold text-stone-100">توصيل إلى 69 ولاية</span>
+                {isPromoActive && (
+                  <button
+                    type="button"
+                    data-testid="hero-promo-btn"
+                    onClick={handleCopyPromo}
+                    className="min-h-[48px] px-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-[#FDE68A] text-xs sm:text-sm font-bold inline-flex items-center gap-2 backdrop-blur-md transition-colors"
+                  >
+                    <Tag className="w-4 h-4 text-[#F59E0B]" />
+                    <span>
+                      {promoButtonLabel} {promoCode}
+                    </span>
+                  </button>
+                )}
               </div>
-              <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-white/[0.06] border border-white/10 backdrop-blur-md">
-                <Banknote className="w-4 h-4 text-[#F59E0B] shrink-0" />
-                <span className="text-xs sm:text-sm font-bold text-stone-100">دفع نقداً عند الاستلام</span>
+            )}
+
+            {activeTrustPills.length > 0 && (
+              <div
+                data-testid="hero-trust-pills"
+                className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-3"
+              >
+                {activeTrustPills.map(({ icon: Icon, text, idx }) => (
+                  <div
+                    key={idx}
+                    className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-white/[0.06] border border-white/10 backdrop-blur-md"
+                  >
+                    <Icon className="w-4 h-4 text-[#F59E0B] shrink-0" />
+                    <span className="text-xs sm:text-sm font-bold">{text}</span>
+                  </div>
+                ))}
               </div>
-              <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-white/[0.06] border border-white/10 backdrop-blur-md">
-                <RotateCcw className="w-4 h-4 text-[#F59E0B] shrink-0" />
-                <span className="text-xs sm:text-sm font-bold text-stone-100">ضمان استبدال 7 أيام</span>
-              </div>
-            </div>
+            )}
           </div>
         </div>
       </section>
 
       {/* TRUST / FEATURES STRIP */}
-      <section className="max-w-7xl mx-auto px-3 sm:px-6">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {[
-            {
-              icon: Truck,
-              title: 'مكتب التوصيل والمنزل',
-              desc: 'اختر Stop Desk أو التوصيل لباب المنزل'
-            },
-            {
-              icon: ShieldCheck,
-              title: 'معاينة قبل الدفع',
-              desc: 'تأكد من جودة منتجك فور استلامه'
-            },
-            {
-              icon: PackageCheck,
-              title: 'تغليف آمن ومحكم',
-              desc: 'فحص شامل لكل منتج قبل الشحن'
-            },
-            {
-              icon: CheckCircle2,
-              title: 'تأكيد سريع بالهاتف',
-              desc: 'خدمة زبائن متوفرة طيلة أيام الأسبوع'
-            }
-          ].map(({ icon: Icon, title, desc }) => (
-            <div
-              key={title}
-              className="p-3.5 sm:p-4 rounded-2xl bg-[#FFFFFF] border border-[#E8E5DF] flex items-start gap-3"
-            >
-              <div className="w-10 h-10 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] flex items-center justify-center shrink-0">
-                <Icon className="w-5 h-5" />
+      {allFeatureCards.length > 0 && (
+        <section className="max-w-7xl mx-auto px-3 sm:px-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            {allFeatureCards.map(({ icon: Icon, title, desc }, idx) => (
+              <div
+                key={`${title}-${idx}`}
+                className="p-3.5 sm:p-4 rounded-2xl bg-[#FFFFFF] border border-[#E8E5DF] flex items-start gap-3"
+              >
+                <div
+                  style={{ color: 'var(--ms-primary, #B45309)' }}
+                  className="w-10 h-10 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] flex items-center justify-center shrink-0"
+                >
+                  <Icon className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <h2 className="text-xs sm:text-sm font-extrabold text-[#1C1917] leading-snug">
+                    {title}
+                  </h2>
+                  <p className="text-[11px] sm:text-xs text-[#57534E] mt-0.5 leading-relaxed">
+                    {desc}
+                  </p>
+                </div>
               </div>
-              <div className="min-w-0">
-                <h2 className="text-xs sm:text-sm font-extrabold text-[#1C1917] leading-snug">
-                  {title}
-                </h2>
-                <p className="text-[11px] sm:text-xs text-[#57534E] mt-0.5 leading-relaxed">
-                  {desc}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* CATALOG SECTION */}
       <section id="catalog" className="max-w-7xl mx-auto px-3 sm:px-6 space-y-5">
@@ -250,7 +303,11 @@ export default function HomePage() {
             <button
               type="button"
               onClick={fetchProducts}
-              className="min-h-[44px] px-5 rounded-xl bg-[#B45309] hover:bg-[#92400E] text-[#FFFFFF] text-sm font-bold inline-flex items-center gap-2"
+              style={{
+                backgroundColor: 'var(--ms-primary, #B45309)',
+                color: 'var(--ms-primary-text, #FFFFFF)'
+              }}
+              className="min-h-[44px] px-5 rounded-xl text-sm font-bold inline-flex items-center gap-2"
             >
               <RefreshCw className="w-4 h-4" />
               <span>إعادة المحاولة</span>
@@ -287,7 +344,7 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* HOW TO ORDER IN 3 STEPS + WELCOME10 PROMO */}
+      {/* HOW TO ORDER IN 3 STEPS */}
       <section className="max-w-7xl mx-auto px-3 sm:px-6">
         <div className="bg-[#FFFFFF] border border-[#E8E5DF] rounded-3xl p-5 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -300,21 +357,35 @@ export default function HomePage() {
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={handleCopyPromo}
-              className="p-3.5 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] hover:border-[#B45309] transition-colors flex items-center justify-between sm:justify-start gap-3 text-right"
-            >
-              <div>
-                <div className="text-[11px] font-bold text-[#92400E]">كود خصم ترحيبي 10%</div>
-                <div className="text-base font-black text-[#B45309] tracking-wider" dir="ltr">
-                  WELCOME10
+            {isPromoActive && (
+              <button
+                type="button"
+                onClick={handleCopyPromo}
+                className="p-3.5 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] hover:border-[#B45309] transition-colors flex items-center justify-between sm:justify-start gap-3 text-right"
+              >
+                <div>
+                  <div className="text-[11px] font-bold text-[#92400E]">
+                    كود خصم {promoDiscount > 0 ? `${promoDiscount}%` : 'خاص'}
+                  </div>
+                  <div
+                    style={{ color: 'var(--ms-primary, #B45309)' }}
+                    className="text-base font-black tracking-wider"
+                    dir="ltr"
+                  >
+                    {promoCode}
+                  </div>
                 </div>
-              </div>
-              <span className="min-h-[36px] min-w-[36px] rounded-xl bg-[#B45309] text-white inline-flex items-center justify-center">
-                <Copy className="w-4 h-4" />
-              </span>
-            </button>
+                <span
+                  style={{
+                    backgroundColor: 'var(--ms-primary, #B45309)',
+                    color: 'var(--ms-primary-text, #FFFFFF)'
+                  }}
+                  className="min-h-[36px] min-w-[36px] rounded-xl inline-flex items-center justify-center"
+                >
+                  <Copy className="w-4 h-4" />
+                </span>
+              </button>
+            )}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -327,7 +398,7 @@ export default function HomePage() {
               {
                 step: '02',
                 title: 'أدخل معلوماتك وولايتك',
-                desc: 'اختر ولايتك من بين 69 ولاية، حدد Stop Desk أو المنزل، وأضف كود WELCOME10.'
+                desc: 'اختر ولايتك من بين 69 ولاية وحدد مكتب التوصيل Stop Desk أو التوصيل للمنزل.'
               },
               {
                 step: '03',

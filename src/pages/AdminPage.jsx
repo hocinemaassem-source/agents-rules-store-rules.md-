@@ -36,6 +36,7 @@ export default function AdminPage() {
   const [user, setUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(isFirebaseConfigured);
   const [activeTab, setActiveTab] = useState('orders');
+  const [localCustomizerDemo, setLocalCustomizerDemo] = useState(false);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -91,6 +92,10 @@ export default function AdminPage() {
   };
 
   const handleLogout = async () => {
+    if (!isFirebaseConfigured && localCustomizerDemo) {
+      setLocalCustomizerDemo(false);
+      return;
+    }
     if (!auth) return;
     try {
       await signOut(auth);
@@ -110,7 +115,7 @@ export default function AdminPage() {
   }
 
   // Auth Gate (also gracefully renders when Firebase env vars are not yet configured)
-  if (!user) {
+  if (!user && !(localCustomizerDemo && !isFirebaseConfigured)) {
     return (
       <div className="min-h-screen bg-[#F8F7F4] px-4 py-4 sm:py-8 safe-top safe-bottom flex items-center justify-center">
         <div className="w-full max-w-md space-y-3">
@@ -222,7 +227,7 @@ export default function AdminPage() {
             </form>
 
             {!isAdminApkMode() ? (
-              <div className="pt-2 border-t border-[#E8E5DF] text-center">
+              <div className="pt-2 border-t border-[#E8E5DF] flex flex-wrap items-center justify-center gap-2">
                 <Link
                   to="/"
                   className="min-h-[44px] px-4 rounded-xl text-xs font-bold text-[#57534E] hover:text-[#B45309] inline-flex items-center gap-1.5"
@@ -230,10 +235,24 @@ export default function AdminPage() {
                   <ArrowRight className="w-4 h-4" />
                   <span>العودة إلى واجهة المتجر</span>
                 </Link>
+                {!isFirebaseConfigured && (
+                  <button
+                    type="button"
+                    data-testid="open-local-customizer-btn"
+                    onClick={() => {
+                      setActiveTab('settings');
+                      setLocalCustomizerDemo(true);
+                    }}
+                    className="min-h-[44px] px-3.5 rounded-xl border border-[#E8E5DF] bg-[#F8F7F4] text-xs font-bold text-[#1C1917] inline-flex items-center gap-1.5"
+                  >
+                    <Settings className="w-4 h-4 text-[#B45309]" />
+                    <span>تخصيص المظهر (محلي)</span>
+                  </button>
+                )}
               </div>
             ) : (
               !isFirebaseConfigured && (
-                <div className="pt-2 border-t border-[#E8E5DF] text-center">
+                <div className="pt-2 border-t border-[#E8E5DF] flex flex-wrap items-center justify-center gap-2">
                   <Link
                     to="/preview"
                     data-testid="admin-preview-store-btn"
@@ -242,6 +261,18 @@ export default function AdminPage() {
                     <Eye className="w-4 h-4 text-[#F59E0B]" />
                     <span>معاينة المتجر</span>
                   </Link>
+                  <button
+                    type="button"
+                    data-testid="open-local-customizer-btn"
+                    onClick={() => {
+                      setActiveTab('settings');
+                      setLocalCustomizerDemo(true);
+                    }}
+                    className="min-h-[44px] px-3.5 rounded-xl border border-[#E8E5DF] bg-[#F8F7F4] text-xs font-bold text-[#1C1917] inline-flex items-center gap-1.5"
+                  >
+                    <Settings className="w-4 h-4 text-[#B45309]" />
+                    <span>تخصيص المظهر</span>
+                  </button>
                 </div>
               )
             )}
@@ -253,7 +284,7 @@ export default function AdminPage() {
 
   // Authenticated Mobile-First Admin Shell
   return (
-    <div className="min-h-screen bg-[#F8F7F4] pb-24 safe-bottom">
+    <div className="min-h-screen bg-[#F8F7F4] pb-32 safe-bottom">
       <header className="sticky top-0 z-30 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#E8E5DF] safe-top">
         <div className="max-w-5xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -261,7 +292,7 @@ export default function AdminPage() {
             <div className="min-w-0">
               <div className="text-sm font-black text-[#1C1917] truncate">إدارة متجر معصم</div>
               <div className="text-[11px] text-[#57534E] truncate" dir="ltr">
-                {user.email}
+                {user?.email || 'Local Preview Mode'}
               </div>
             </div>
           </div>

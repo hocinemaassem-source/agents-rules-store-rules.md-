@@ -92,7 +92,7 @@ function ProtectedPreviewRoute({ children }) {
 function AppShell() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { showToast } = useStore();
+  const { showToast, storeSettings } = useStore();
   const pathnameRef = useRef(location.pathname);
 
   const apkMode = isAdminApkMode();
@@ -124,8 +124,25 @@ function AppShell() {
 
   const showStoreChrome = !isAdminRoute;
 
+  const themeStyle = {
+    '--ms-primary': storeSettings.primaryColor || '#B45309',
+    '--ms-primary-text': storeSettings.primaryTextColor || '#FFFFFF',
+    '--ms-bg': storeSettings.backgroundColor || '#F8F7F4',
+    '--ms-hero-start': storeSettings.heroBgStart || '#272017',
+    '--ms-hero-end': storeSettings.heroBgEnd || '#12100E',
+    '--ms-hero-text': storeSettings.heroTextColor || '#FFFFFF',
+    '--ms-announce-bg': storeSettings.announcementBg || '#1C1917',
+    '--ms-announce-text': storeSettings.announcementTextColor || '#FFFFFF'
+  };
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F7F4] text-[#1C1917] overflow-x-hidden">
+    <div
+      style={{
+        ...themeStyle,
+        backgroundColor: showStoreChrome ? 'var(--ms-bg)' : '#F8F7F4'
+      }}
+      className="min-h-screen flex flex-col text-[#1C1917] overflow-x-hidden"
+    >
       {isPreviewRoute && <PreviewBanner />}
       {showStoreChrome && <AnnouncementBar />}
       {showStoreChrome && <Header />}

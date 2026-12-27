@@ -12,7 +12,8 @@ export default function Header() {
     searchQuery,
     setSearchQuery,
     isSearchOpen,
-    setIsSearchOpen
+    setIsSearchOpen,
+    storeSettings
   } = useStore();
   const location = useLocation();
   const navigate = useNavigate();
@@ -40,10 +41,10 @@ export default function Header() {
           <BrandLogo size={42} />
           <div className="min-w-0">
             <div className="text-sm sm:text-base font-extrabold tracking-tight text-[#1C1917] leading-tight truncate">
-              MAASSEM STORE
+              {storeSettings?.headerBrandTitle || 'MAASSEM STORE'}
             </div>
             <div className="text-[11px] sm:text-xs font-semibold text-[#57534E] leading-tight truncate">
-              متجر معصم • الجزائر
+              {storeSettings?.headerBrandSubtitle || 'متجر معصم • الجزائر'}
             </div>
           </div>
         </Link>

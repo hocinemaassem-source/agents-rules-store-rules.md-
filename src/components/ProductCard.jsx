@@ -23,7 +23,13 @@ export default function ProductCard({ product }) {
           className="w-full h-full object-contain p-3 sm:p-4 group-hover:scale-105 transition-transform duration-300"
         />
         {product.discountPercent > 0 && (
-          <span className="absolute top-2.5 right-2.5 px-2 py-1 rounded-lg bg-[#B45309] text-[#FFFFFF] text-[11px] font-extrabold shadow-sm">
+          <span
+            style={{
+              backgroundColor: 'var(--ms-primary, #B45309)',
+              color: 'var(--ms-primary-text, #FFFFFF)'
+            }}
+            className="absolute top-2.5 right-2.5 px-2 py-1 rounded-lg text-[11px] font-extrabold shadow-sm"
+          >
             -{product.discountPercent}%
           </span>
         )}
@@ -52,7 +58,10 @@ export default function ProductCard({ product }) {
 
         <div className="mt-auto">
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 mb-3">
-            <span className="text-sm sm:text-base font-extrabold text-[#B45309]">
+            <span
+              style={{ color: 'var(--ms-primary, #B45309)' }}
+              className="text-sm sm:text-base font-extrabold"
+            >
               {formatDzd(product.price)}
             </span>
             {product.oldPrice > product.price && (
@@ -65,7 +74,11 @@ export default function ProductCard({ product }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
             <Link
               to={productPath}
-              className="min-h-[44px] px-2.5 rounded-xl bg-[#B45309] hover:bg-[#92400E] text-[#FFFFFF] text-xs font-bold inline-flex items-center justify-center gap-1 transition-colors"
+              style={{
+                backgroundColor: 'var(--ms-primary, #B45309)',
+                color: 'var(--ms-primary-text, #FFFFFF)'
+              }}
+              className="min-h-[44px] px-2.5 rounded-xl hover:opacity-95 text-xs font-bold inline-flex items-center justify-center gap-1 transition-opacity"
             >
               <Zap className="w-3.5 h-3.5 shrink-0" />
               <span>طلب سريع</span>

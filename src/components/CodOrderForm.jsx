@@ -394,55 +394,63 @@ export default function CodOrderForm({
         </div>
       </div>
 
-      <div className="p-3.5 rounded-xl bg-[#FFFBEB] border border-[#FDE68A]">
-        <label htmlFor="cod-promo" className="flex items-center gap-1.5 text-xs font-bold text-[#92400E] mb-2">
-          <Tag className="w-3.5 h-3.5" />
-          <span>هل لديك كود خصم؟ (استخدم WELCOME10 لخصم 10%)</span>
-        </label>
-        <div className="flex gap-2">
-          <input
-            id="cod-promo"
-            type="text"
-            dir="ltr"
-            value={promoInput}
-            onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
-            placeholder="WELCOME10"
-            disabled={Boolean(appliedPromo)}
-            className="flex-1 min-h-[44px] px-3 rounded-xl border border-[#FDE68A] bg-[#FFFFFF] text-sm font-bold text-[#1C1917] uppercase tracking-wider focus:outline-none focus:border-[#B45309] disabled:opacity-70"
-          />
-          {appliedPromo ? (
-            <button
-              type="button"
-              onClick={handleRemovePromo}
-              className="min-h-[44px] px-4 rounded-xl border border-[#B45309] text-[#B45309] bg-[#FFFFFF] text-xs sm:text-sm font-bold hover:bg-[#FFFBEB]"
+      {Boolean(storeSettings?.promoEnabled && storeSettings?.promoCode?.trim()) && (
+        <div
+          data-testid="checkout-promo-box"
+          className="p-3.5 rounded-xl bg-[#FFFBEB] border border-[#FDE68A]"
+        >
+          <label htmlFor="cod-promo" className="flex items-center gap-1.5 text-xs font-bold text-[#92400E] mb-2">
+            <Tag className="w-3.5 h-3.5" />
+            <span>
+              هل لديك كود خصم؟ (استخدم {storeSettings.promoCode} لخصم{' '}
+              {storeSettings.promoDiscountPercent}%)
+            </span>
+          </label>
+          <div className="flex gap-2">
+            <input
+              id="cod-promo"
+              type="text"
+              dir="ltr"
+              value={promoInput}
+              onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+              placeholder={storeSettings.promoCode}
+              disabled={Boolean(appliedPromo)}
+              className="flex-1 min-h-[44px] px-3 rounded-xl border border-[#FDE68A] bg-[#FFFFFF] text-sm font-bold text-[#1C1917] uppercase tracking-wider focus:outline-none focus:border-[#B45309] disabled:opacity-70"
+            />
+            {appliedPromo ? (
+              <button
+                type="button"
+                onClick={handleRemovePromo}
+                className="min-h-[44px] px-4 rounded-xl border border-[#B45309] text-[#B45309] bg-[#FFFFFF] text-xs sm:text-sm font-bold hover:bg-[#FFFBEB]"
+              >
+                إزالة
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleApplyPromo}
+                className="min-h-[44px] px-4 rounded-xl bg-[#1C1917] hover:bg-[#272017] text-[#FFFFFF] text-xs sm:text-sm font-bold transition-colors"
+              >
+                تطبيق
+              </button>
+            )}
+          </div>
+          {promoFeedback.message && (
+            <p
+              className={`mt-2 text-xs font-bold flex items-center gap-1 ${
+                promoFeedback.type === 'success' ? 'text-[#059669]' : 'text-red-600'
+              }`}
             >
-              إزالة
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={handleApplyPromo}
-              className="min-h-[44px] px-4 rounded-xl bg-[#1C1917] hover:bg-[#272017] text-[#FFFFFF] text-xs sm:text-sm font-bold transition-colors"
-            >
-              تطبيق
-            </button>
+              {promoFeedback.type === 'success' ? (
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+              ) : (
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+              )}
+              <span>{promoFeedback.message}</span>
+            </p>
           )}
         </div>
-        {promoFeedback.message && (
-          <p
-            className={`mt-2 text-xs font-bold flex items-center gap-1 ${
-              promoFeedback.type === 'success' ? 'text-[#059669]' : 'text-red-600'
-            }`}
-          >
-            {promoFeedback.type === 'success' ? (
-              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-            ) : (
-              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-            )}
-            <span>{promoFeedback.message}</span>
-          </p>
-        )}
-      </div>
+      )}
 
       <div className="p-4 rounded-xl bg-[#F8F7F4] border border-[#E8E5DF] space-y-2 text-sm">
         <div className="flex items-center justify-between text-[#57534E]">
@@ -468,7 +476,11 @@ export default function CodOrderForm({
         )}
         <div className="pt-2.5 border-t border-[#E8E5DF] flex items-center justify-between">
           <span className="font-extrabold text-[#1C1917]">المجموع النهائي للدفع</span>
-          <span className="text-lg font-black text-[#B45309]" data-testid="summary-total">
+          <span
+            style={{ color: 'var(--ms-primary, #B45309)' }}
+            className="text-lg font-black"
+            data-testid="summary-total"
+          >
             {formatDzd(total)}
           </span>
         </div>
@@ -477,7 +489,11 @@ export default function CodOrderForm({
       <button
         type="submit"
         disabled={isSubmitting || cooldownMs > 0}
-        className="w-full min-h-[52px] px-5 rounded-xl bg-[#B45309] hover:bg-[#92400E] disabled:opacity-60 disabled:cursor-not-allowed text-[#FFFFFF] text-sm sm:text-base font-extrabold inline-flex items-center justify-center gap-2 shadow-sm transition-colors"
+        style={{
+          backgroundColor: 'var(--ms-primary, #B45309)',
+          color: 'var(--ms-primary-text, #FFFFFF)'
+        }}
+        className="w-full min-h-[52px] px-5 rounded-xl hover:opacity-95 disabled:opacity-60 disabled:cursor-not-allowed text-sm sm:text-base font-extrabold inline-flex items-center justify-center gap-2 shadow-sm transition-opacity"
       >
         {isSubmitting ? (
           <>

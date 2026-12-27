@@ -31,31 +31,215 @@ import { exportCsvNativeOrWeb } from '../lib/nativeBridge';
 
 const ORDERS_STORAGE_KEY = 'maassem_store_orders_v1';
 const COOLDOWN_STORAGE_KEY = 'maassem_store_last_order_ts_v1';
+const LOCAL_SETTINGS_STORAGE_KEY = 'maassem_store_settings_local_v1';
 const COOLDOWN_DURATION_MS = 3 * 60 * 1000; // 3 minutes anti-duplicate cooldown
 
 export const ALGERIAN_PHONE_REGEX = /^(05|06|07)[0-9]{8}$/;
 
 export const ORDER_STATUSES = ['جديد', 'مؤكد', 'قيد التوصيل', 'مكتمل', 'ملغى'];
 
+export const THEME_PRESETS = [
+  {
+    id: 'copper-classic',
+    name: 'النحاسي الحالي',
+    primaryColor: '#B45309',
+    primaryTextColor: '#FFFFFF',
+    backgroundColor: '#F8F7F4',
+    heroBgStart: '#272017',
+    heroBgEnd: '#12100E',
+    heroTextColor: '#FFFFFF',
+    announcementBg: '#1C1917',
+    announcementTextColor: '#FFFFFF'
+  },
+  {
+    id: 'black-gold',
+    name: 'الأسود والذهبي',
+    primaryColor: '#D97706',
+    primaryTextColor: '#12100E',
+    backgroundColor: '#F7F6F2',
+    heroBgStart: '#1C1917',
+    heroBgEnd: '#09090B',
+    heroTextColor: '#FFFFFF',
+    announcementBg: '#09090B',
+    announcementTextColor: '#FDE68A'
+  },
+  {
+    id: 'royal-blue',
+    name: 'الأزرق الملكي',
+    primaryColor: '#1D4ED8',
+    primaryTextColor: '#FFFFFF',
+    backgroundColor: '#F5F7FB',
+    heroBgStart: '#172554',
+    heroBgEnd: '#0F172A',
+    heroTextColor: '#FFFFFF',
+    announcementBg: '#0F172A',
+    announcementTextColor: '#FFFFFF'
+  },
+  {
+    id: 'emerald-green',
+    name: 'الأخضر الزمردي',
+    primaryColor: '#047857',
+    primaryTextColor: '#FFFFFF',
+    backgroundColor: '#F4F9F6',
+    heroBgStart: '#064E3B',
+    heroBgEnd: '#022C22',
+    heroTextColor: '#FFFFFF',
+    announcementBg: '#022C22',
+    announcementTextColor: '#FFFFFF'
+  },
+  {
+    id: 'burgundy',
+    name: 'العنابي',
+    primaryColor: '#9F1239',
+    primaryTextColor: '#FFFFFF',
+    backgroundColor: '#FBF5F6',
+    heroBgStart: '#4C0519',
+    heroBgEnd: '#1F0710',
+    heroTextColor: '#FFFFFF',
+    announcementBg: '#2E0713',
+    announcementTextColor: '#FFFFFF'
+  }
+];
+
 export const DEFAULT_STORE_SETTINGS = {
+  // General & Tracking
   whatsappNumber: String(import.meta.env.VITE_WHATSAPP_NUMBER || '213500000000').replace(
     /[^\d]/g,
     ''
   ),
-  announcementText: 'توصيل سريع إلى 69 ولاية • الدفع عند الاستلام • معاينة قبل الدفع',
-  promoCode: 'WELCOME10',
-  promoDiscountPercent: 10,
   metaPixelId: '',
-  tiktokPixelId: ''
+  tiktokPixelId: '',
+
+  // Colors & Theme (CSS Custom Properties)
+  primaryColor: '#B45309',
+  primaryTextColor: '#FFFFFF',
+  backgroundColor: '#F8F7F4',
+  heroBgStart: '#272017',
+  heroBgEnd: '#12100E',
+  heroTextColor: '#FFFFFF',
+  announcementBg: '#1C1917',
+  announcementTextColor: '#FFFFFF',
+
+  // Texts, Buttons & Toggles
+  announcementEnabled: true,
+  announcementText: 'توصيل سريع إلى 69 ولاية • الدفع عند الاستلام • معاينة قبل الدفع',
+  headerBrandTitle: 'MAASSEM STORE',
+  headerBrandSubtitle: 'متجر معصم • الجزائر',
+
+  heroBadgeEnabled: true,
+  heroBadgeText: 'MAASSEM STORE • متجر معصم الرسمي في الجزائر',
+  heroTitle: 'أناقة وجودة مختارة بعناية، وتوصيل سريع إلى 69 ولاية',
+  heroSubtitle: 'اطلب بثقة تامة من متجر معصم بدون بطاقة بنكية — عاين منتجك قبل الدفع.',
+  heroCtaEnabled: true,
+  heroCtaLabel: 'تصفح العروض الآن',
+
+  heroTrustPills: [
+    { enabled: true, text: 'توصيل إلى 69 ولاية' },
+    { enabled: true, text: 'دفع نقداً عند الاستلام' },
+    { enabled: true, text: 'ضمان استبدال 7 أيام' }
+  ],
+
+  featureCards: [
+    {
+      enabled: true,
+      title: 'مكتب التوصيل والمنزل',
+      desc: 'اختر Stop Desk أو التوصيل لباب المنزل'
+    },
+    {
+      enabled: true,
+      title: 'معاينة قبل الدفع',
+      desc: 'تأكد من جودة منتجك فور استلامه'
+    }
+  ],
+
+  // Promo Code (OFF by default)
+  promoEnabled: false,
+  promoCode: '',
+  promoDiscountPercent: 0,
+  promoButtonLabel: 'نسخ الكود'
 };
 
-export const PROMO_CODES = {
-  WELCOME10: {
-    code: 'WELCOME10',
-    discountPercent: 10,
-    label: 'خصم ترحيبي 10%'
-  }
-};
+export function normalizeStoreSettings(raw = {}) {
+  const safe = raw && typeof raw === 'object' ? raw : {};
+  const defaultPills = DEFAULT_STORE_SETTINGS.heroTrustPills;
+  const rawPills = Array.isArray(safe.heroTrustPills) ? safe.heroTrustPills : [];
+  const heroTrustPills = defaultPills.map((def, idx) => ({
+    enabled: rawPills[idx]?.enabled !== undefined ? Boolean(rawPills[idx].enabled) : def.enabled,
+    text: typeof rawPills[idx]?.text === 'string' && rawPills[idx].text.trim() ? rawPills[idx].text : def.text
+  }));
+
+  const defaultCards = DEFAULT_STORE_SETTINGS.featureCards;
+  const rawCards = Array.isArray(safe.featureCards) ? safe.featureCards : [];
+  const featureCards = defaultCards.map((def, idx) => ({
+    enabled: rawCards[idx]?.enabled !== undefined ? Boolean(rawCards[idx].enabled) : def.enabled,
+    title: typeof rawCards[idx]?.title === 'string' && rawCards[idx].title.trim() ? rawCards[idx].title : def.title,
+    desc: typeof rawCards[idx]?.desc === 'string' && rawCards[idx].desc.trim() ? rawCards[idx].desc : def.desc
+  }));
+
+  const promoEnabled = Boolean(safe.promoEnabled);
+  const rawPromoCode = String(safe.promoCode ?? '').trim().toUpperCase();
+
+  return {
+    ...DEFAULT_STORE_SETTINGS,
+    ...safe,
+    whatsappNumber: String(
+      safe.whatsappNumber || DEFAULT_STORE_SETTINGS.whatsappNumber
+    ).replace(/[^\d]/g, ''),
+    primaryColor: safe.primaryColor || DEFAULT_STORE_SETTINGS.primaryColor,
+    primaryTextColor: safe.primaryTextColor || DEFAULT_STORE_SETTINGS.primaryTextColor,
+    backgroundColor: safe.backgroundColor || DEFAULT_STORE_SETTINGS.backgroundColor,
+    heroBgStart: safe.heroBgStart || DEFAULT_STORE_SETTINGS.heroBgStart,
+    heroBgEnd: safe.heroBgEnd || DEFAULT_STORE_SETTINGS.heroBgEnd,
+    heroTextColor: safe.heroTextColor || DEFAULT_STORE_SETTINGS.heroTextColor,
+    announcementBg: safe.announcementBg || DEFAULT_STORE_SETTINGS.announcementBg,
+    announcementTextColor: safe.announcementTextColor || DEFAULT_STORE_SETTINGS.announcementTextColor,
+    announcementEnabled:
+      safe.announcementEnabled !== undefined ? Boolean(safe.announcementEnabled) : true,
+    announcementText:
+      typeof safe.announcementText === 'string' && safe.announcementText.trim()
+        ? safe.announcementText
+        : DEFAULT_STORE_SETTINGS.announcementText,
+    headerBrandTitle:
+      typeof safe.headerBrandTitle === 'string' && safe.headerBrandTitle.trim()
+        ? safe.headerBrandTitle
+        : DEFAULT_STORE_SETTINGS.headerBrandTitle,
+    headerBrandSubtitle:
+      typeof safe.headerBrandSubtitle === 'string' && safe.headerBrandSubtitle.trim()
+        ? safe.headerBrandSubtitle
+        : DEFAULT_STORE_SETTINGS.headerBrandSubtitle,
+    heroBadgeEnabled: safe.heroBadgeEnabled !== undefined ? Boolean(safe.heroBadgeEnabled) : true,
+    heroBadgeText:
+      typeof safe.heroBadgeText === 'string' && safe.heroBadgeText.trim()
+        ? safe.heroBadgeText
+        : DEFAULT_STORE_SETTINGS.heroBadgeText,
+    heroTitle:
+      typeof safe.heroTitle === 'string' && safe.heroTitle.trim()
+        ? safe.heroTitle
+        : DEFAULT_STORE_SETTINGS.heroTitle,
+    heroSubtitle:
+      typeof safe.heroSubtitle === 'string' && safe.heroSubtitle.trim()
+        ? safe.heroSubtitle
+        : DEFAULT_STORE_SETTINGS.heroSubtitle,
+    heroCtaEnabled: safe.heroCtaEnabled !== undefined ? Boolean(safe.heroCtaEnabled) : true,
+    heroCtaLabel:
+      typeof safe.heroCtaLabel === 'string' && safe.heroCtaLabel.trim()
+        ? safe.heroCtaLabel
+        : DEFAULT_STORE_SETTINGS.heroCtaLabel,
+    heroTrustPills,
+    featureCards,
+    promoEnabled,
+    promoCode: promoEnabled ? rawPromoCode : rawPromoCode === 'WELCOME10' ? '' : rawPromoCode,
+    promoDiscountPercent: promoEnabled
+      ? Math.min(90, Math.max(0, Number(safe.promoDiscountPercent) || 0))
+      : 0,
+    promoButtonLabel:
+      typeof safe.promoButtonLabel === 'string' && safe.promoButtonLabel.trim()
+        ? safe.promoButtonLabel
+        : DEFAULT_STORE_SETTINGS.promoButtonLabel,
+    metaPixelId: String(safe.metaPixelId || '').trim(),
+    tiktokPixelId: String(safe.tiktokPixelId || '').trim()
+  };
+}
 
 function safeGetStorage(key) {
   try {
@@ -194,13 +378,17 @@ export function formatAlgerianPhoneForWhatsApp(rawPhone) {
 }
 
 export function validatePromoCode(rawCode, settings = DEFAULT_STORE_SETTINGS) {
+  if (!settings?.promoEnabled) {
+    return { valid: false, promo: null, message: 'لا يوجد كود خصم مفعل حالياً.' };
+  }
+
   const normalized = String(rawCode || '').trim().toUpperCase();
   if (!normalized) {
     return { valid: false, promo: null, message: '' };
   }
 
-  const configuredCode = String(settings?.promoCode || 'WELCOME10').trim().toUpperCase();
-  const configuredPercent = Number(settings?.promoDiscountPercent ?? 10);
+  const configuredCode = String(settings?.promoCode || '').trim().toUpperCase();
+  const configuredPercent = Math.min(90, Math.max(0, Number(settings?.promoDiscountPercent) || 0));
 
   if (configuredCode && configuredPercent > 0 && normalized === configuredCode) {
     const promo = {
@@ -215,19 +403,10 @@ export function validatePromoCode(rawCode, settings = DEFAULT_STORE_SETTINGS) {
     };
   }
 
-  const fallbackMatch = PROMO_CODES[normalized];
-  if (fallbackMatch) {
-    return {
-      valid: true,
-      promo: fallbackMatch,
-      message: `تم تفعيل كود ${fallbackMatch.code} (${fallbackMatch.label}) بنجاح!`
-    };
-  }
-
   return {
     valid: false,
     promo: null,
-    message: `كود الخصم غير صالح. جرب كود ${configuredCode || 'WELCOME10'} للحصول على ${configuredPercent || 10}% خصم.`
+    message: 'كود الخصم غير صالح أو منتهي الصلاحية.'
   };
 }
 
@@ -250,23 +429,23 @@ export async function getStoreSettings() {
     try {
       const snap = await getDoc(doc(db, 'store_settings', 'main'));
       if (snap.exists()) {
-        const data = snap.data();
-        return {
-          ...DEFAULT_STORE_SETTINGS,
-          ...data,
-          whatsappNumber: String(
-            data.whatsappNumber || DEFAULT_STORE_SETTINGS.whatsappNumber
-          ).replace(/[^\d]/g, ''),
-          promoDiscountPercent: Number(
-            data.promoDiscountPercent ?? DEFAULT_STORE_SETTINGS.promoDiscountPercent
-          )
-        };
+        return normalizeStoreSettings(snap.data());
       }
     } catch {
-      // Graceful fallback to defaults
+      // Graceful fallback to local/defaults
     }
   }
-  return { ...DEFAULT_STORE_SETTINGS };
+
+  const localRaw = safeGetStorage(LOCAL_SETTINGS_STORAGE_KEY);
+  if (localRaw) {
+    try {
+      return normalizeStoreSettings(JSON.parse(localRaw));
+    } catch {
+      // Ignore corrupt local cache
+    }
+  }
+
+  return normalizeStoreSettings(DEFAULT_STORE_SETTINGS);
 }
 
 export async function getProducts() {
@@ -578,17 +757,50 @@ export async function bulkUpdateWilayaRatesAdmin(wilayasList) {
 }
 
 export async function saveStoreSettingsAdmin(settings) {
-  assertFirebaseReady();
+  const normalized = normalizeStoreSettings(settings);
   const payload = {
-    whatsappNumber: String(settings.whatsappNumber || '').replace(/[^\d]/g, ''),
-    announcementText: String(settings.announcementText || '').trim(),
-    promoCode: String(settings.promoCode || '').trim().toUpperCase(),
-    promoDiscountPercent: Math.min(90, Math.max(0, Number(settings.promoDiscountPercent) || 0)),
-    metaPixelId: String(settings.metaPixelId || '').trim(),
-    tiktokPixelId: String(settings.tiktokPixelId || '').trim(),
-    updatedAt: serverTimestamp()
+    whatsappNumber: normalized.whatsappNumber,
+    metaPixelId: normalized.metaPixelId,
+    tiktokPixelId: normalized.tiktokPixelId,
+    primaryColor: normalized.primaryColor,
+    primaryTextColor: normalized.primaryTextColor,
+    backgroundColor: normalized.backgroundColor,
+    heroBgStart: normalized.heroBgStart,
+    heroBgEnd: normalized.heroBgEnd,
+    heroTextColor: normalized.heroTextColor,
+    announcementBg: normalized.announcementBg,
+    announcementTextColor: normalized.announcementTextColor,
+    announcementEnabled: normalized.announcementEnabled,
+    announcementText: normalized.announcementText,
+    headerBrandTitle: normalized.headerBrandTitle,
+    headerBrandSubtitle: normalized.headerBrandSubtitle,
+    heroBadgeEnabled: normalized.heroBadgeEnabled,
+    heroBadgeText: normalized.heroBadgeText,
+    heroTitle: normalized.heroTitle,
+    heroSubtitle: normalized.heroSubtitle,
+    heroCtaEnabled: normalized.heroCtaEnabled,
+    heroCtaLabel: normalized.heroCtaLabel,
+    heroTrustPills: normalized.heroTrustPills,
+    featureCards: normalized.featureCards,
+    promoEnabled: normalized.promoEnabled,
+    promoCode: normalized.promoEnabled ? normalized.promoCode : '',
+    promoDiscountPercent: normalized.promoEnabled ? normalized.promoDiscountPercent : 0,
+    promoButtonLabel: normalized.promoButtonLabel
   };
-  await setDoc(doc(db, 'store_settings', 'main'), payload, { merge: true });
+
+  if (isFirebaseConfigured && db) {
+    await setDoc(
+      doc(db, 'store_settings', 'main'),
+      {
+        ...payload,
+        updatedAt: serverTimestamp()
+      },
+      { merge: true }
+    );
+  } else {
+    safeSetStorage(LOCAL_SETTINGS_STORAGE_KEY, JSON.stringify(payload));
+  }
+
   return payload;
 }
 
