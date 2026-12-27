@@ -3,6 +3,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowRight,
+  Bell,
   Check,
   Loader2,
   Minus,
@@ -13,17 +14,22 @@ import {
   Star,
   Truck
 } from 'lucide-react';
-import { formatDzd, getProductById } from '../services/storeService';
+import {
+  buildNotifyMeWhatsAppUrl,
+  formatDzd,
+  getProductById
+} from '../services/storeService';
 import { trackViewContent } from '../lib/pixels';
 import CodOrderForm from '../components/CodOrderForm';
 import OrderConfirmation from '../components/OrderConfirmation';
 import { useStore } from '../context/StoreContext';
+import { handleProductImageError } from '../utils/fallbackImage';
 
 export default function ProductDetailPage() {
   const { id } = useParams();
   const location = useLocation();
   const homePath = location.pathname.startsWith('/preview') ? '/preview' : '/';
-  const { addToCart } = useStore();
+  const { addToCart, storeSettings } = useStore();
 
   const [product, setProduct] = useState(null);
   const [status, setStatus] = useState('loading'); // loading | ready | not_found | error
@@ -103,6 +109,14 @@ export default function ProductDetailPage() {
     );
   }
 
+  const isInStock = product.inStock !== false;
+  const outOfStockLabel = product.availabilityLabel || 'نفدت الدفعة — قريباً';
+  const notifyUrl = buildNotifyMeWhatsAppUrl(product, storeSettings?.whatsappNumber);
+  const specList =
+    Array.isArray(product.specs) && product.specs.length > 0
+      ? product.specs
+      : product.features || [];
+
   const orderItems = [
     {
       id: product.id,
@@ -135,6 +149,7 @@ export default function ProductDetailPage() {
               <img
                 src={(product.images && product.images[activeImageIndex]) || product.image}
                 alt={product.name}
+                onError={(e) => handleProductImageError(e, product)}
                 className="w-full h-full object-contain"
               />
               {product.discountPercent > 0 && (
@@ -142,10 +157,16 @@ export default function ProductDetailPage() {
                   تخفيض -{product.discountPercent}%
                 </span>
               )}
-              {product.badge && (
-                <span className="absolute top-4 left-4 px-3 py-1.5 rounded-xl bg-[#1C1917] text-[#FDE68A] text-xs font-bold">
-                  {product.badge}
+              {!isInStock ? (
+                <span className="absolute bottom-4 right-4 left-4 text-center px-3 py-2 rounded-xl bg-[#1C1917]/90 text-[#FDE68A] border border-[#F59E0B]/40 text-xs sm:text-sm font-extrabold backdrop-blur-sm">
+                  {outOfStockLabel}
                 </span>
+              ) : (
+                product.badge && (
+                  <span className="absolute top-4 left-4 px-3 py-1.5 rounded-xl bg-[#1C1917] text-[#FDE68A] text-xs font-bold">
+                    {product.badge}
+                  </span>
+                )
               )}
             </div>
 
@@ -166,6 +187,7 @@ export default function ProductDetailPage() {
                     <img
                       src={imgUrl}
                       alt={`${product.shortName} ${idx + 1}`}
+                      onError={(e) => handleProductImageError(e, product)}
                       className="w-full h-full object-contain rounded-lg"
                     />
                   </button>
@@ -184,7 +206,11 @@ export default function ProductDetailPage() {
                   <Star className="w-4 h-4 fill-[#F59E0B] text-[#F59E0B]" />
                   {product.rating} ({product.reviewsCount} تقييم)
                 </span>
-                <span className="text-[#059669] font-bold">متوفر ({product.stock} قطعة)</span>
+                {isInStock ? (
+                  <span className="text-[#059669] font-bold">متوفر ({product.stock} قطعة)</span>
+                ) : (
+                  <span className="text-[#B45309] font-extrabold">{outOfStockLabel}</span>
+                )}
               </div>
             </div>
 
@@ -207,8 +233,8 @@ export default function ProductDetailPage() {
               {product.description}
             </p>
 
-            {/* Variants */}
-            {product.variants?.colors?.length > 0 && (
+            {/* Variants (only when inStock) */}
+            {isInStock && product.variants?.colors?.length > 0 && (
               <div className="space-y-2">
                 <div className="text-xs font-extrabold text-[#1C1917]">
                   اللون المختار: <span className="text-[#B45309]">{selectedColor}</span>
@@ -235,7 +261,7 @@ export default function ProductDetailPage() {
               </div>
             )}
 
-            {product.variants?.sizes?.length > 0 && (
+            {isInStock && product.variants?.sizes?.length > 0 && (
               <div className="space-y-2">
                 <div className="text-xs font-extrabold text-[#1C1917]">
                   المقاس / الإصدار: <span className="text-[#B45309]">{selectedSize}</span>
@@ -262,51 +288,53 @@ export default function ProductDetailPage() {
               </div>
             )}
 
-            {/* Quantity & Add to Cart */}
-            <div className="pt-2 flex flex-wrap items-center gap-3">
-              <div className="inline-flex items-center rounded-xl border border-[#E8E5DF] bg-[#F8F7F4] p-1">
+            {/* Quantity & Add to Cart (only when inStock) */}
+            {isInStock && (
+              <div className="pt-2 flex flex-wrap items-center gap-3">
+                <div className="inline-flex items-center rounded-xl border border-[#E8E5DF] bg-[#F8F7F4] p-1">
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                    aria-label="إنقاص الكمية"
+                    className="w-10 h-10 rounded-lg hover:bg-[#EAE6DF] inline-flex items-center justify-center text-[#1C1917]"
+                  >
+                    <Minus className="w-4 h-4" />
+                  </button>
+                  <span className="w-10 text-center text-sm font-black text-[#1C1917]" data-testid="product-qty">
+                    {quantity}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((q) => Math.min(product.stock || 10, q + 1))}
+                    aria-label="زيادة الكمية"
+                    className="w-10 h-10 rounded-lg hover:bg-[#EAE6DF] inline-flex items-center justify-center text-[#1C1917]"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </button>
+                </div>
+
                 <button
                   type="button"
-                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  aria-label="إنقاص الكمية"
-                  className="w-10 h-10 rounded-lg hover:bg-[#EAE6DF] inline-flex items-center justify-center text-[#1C1917]"
+                  onClick={() =>
+                    addToCart(product, {
+                      color: selectedColor,
+                      size: selectedSize,
+                      quantity
+                    })
+                  }
+                  className="flex-1 min-h-[48px] px-4 rounded-xl border border-[#1C1917] bg-[#FFFFFF] hover:bg-[#F8F7F4] text-[#1C1917] text-sm font-extrabold inline-flex items-center justify-center gap-2 transition-colors"
                 >
-                  <Minus className="w-4 h-4" />
-                </button>
-                <span className="w-10 text-center text-sm font-black text-[#1C1917]" data-testid="product-qty">
-                  {quantity}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setQuantity((q) => Math.min(product.stock || 10, q + 1))}
-                  aria-label="زيادة الكمية"
-                  className="w-10 h-10 rounded-lg hover:bg-[#EAE6DF] inline-flex items-center justify-center text-[#1C1917]"
-                >
-                  <Plus className="w-4 h-4" />
+                  <ShoppingBag className="w-4 h-4 text-[#B45309]" />
+                  <span>أضف إلى السلة</span>
                 </button>
               </div>
+            )}
 
-              <button
-                type="button"
-                onClick={() =>
-                  addToCart(product, {
-                    color: selectedColor,
-                    size: selectedSize,
-                    quantity
-                  })
-                }
-                className="flex-1 min-h-[48px] px-4 rounded-xl border border-[#1C1917] bg-[#FFFFFF] hover:bg-[#F8F7F4] text-[#1C1917] text-sm font-extrabold inline-flex items-center justify-center gap-2 transition-colors"
-              >
-                <ShoppingBag className="w-4 h-4 text-[#B45309]" />
-                <span>أضف إلى السلة</span>
-              </button>
-            </div>
-
-            {product.features?.length > 0 && (
+            {specList.length > 0 && (
               <div className="pt-4 border-t border-[#E8E5DF] space-y-2">
-                <h2 className="text-xs font-extrabold text-[#1C1917]">أبرز المميزات</h2>
+                <h2 className="text-xs font-extrabold text-[#1C1917]">أبرز المواصفات والمميزات</h2>
                 <ul className="space-y-1.5">
-                  {product.features.map((feat) => (
+                  {specList.map((feat) => (
                     <li key={feat} className="flex items-start gap-2 text-xs sm:text-sm text-[#57534E]">
                       <Check className="w-4 h-4 text-[#059669] shrink-0 mt-0.5" />
                       <span>{feat}</span>
@@ -318,9 +346,49 @@ export default function ProductDetailPage() {
           </div>
         </div>
 
-        {/* Direct COD Checkout Panel */}
+        {/* Direct COD Checkout Panel OR Out-of-Stock Notify Panel */}
         <div className="lg:col-span-6 lg:sticky lg:top-20">
-          {confirmedOrder ? (
+          {!isInStock ? (
+            <div className="bg-[#FFFFFF] border border-[#E8E5DF] rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] text-xs font-extrabold">
+                <Bell className="w-4 h-4" />
+                <span>{outOfStockLabel}</span>
+              </div>
+
+              <div className="space-y-1.5">
+                <h2 className="text-base sm:text-lg font-black text-[#1C1917]">
+                  نفدت الدفعة الحالية — احجز أولويتك في الدفعة القادمة
+                </h2>
+                <p className="text-xs sm:text-sm text-[#57534E] leading-relaxed">
+                  بسبب الإقبال الكبير على <strong>{product.name}</strong>، نفدت الكمية مؤقتاً. اضغط
+                  على الزر أدناه لإرسال رسالة واتساب جاهزة وسنُعلمك فور وصول الدفعة الجديدة بالسعر
+                  نفسه ({formatDzd(product.price)}).
+                </p>
+              </div>
+
+              <a
+                href={notifyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="detail-notify-me-btn"
+                className="w-full min-h-[48px] px-5 rounded-xl bg-[#059669] hover:bg-[#047857] text-[#FFFFFF] text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-sm transition-colors"
+              >
+                <Bell className="w-4 h-4" />
+                <span>🔔 أخبرني عند التوفر عبر واتساب</span>
+              </a>
+
+              <div className="pt-2 grid grid-cols-2 gap-2 text-[11px] text-[#57534E]">
+                <div className="flex items-center gap-1.5">
+                  <Truck className="w-3.5 h-3.5 text-[#B45309] shrink-0" />
+                  <span>توصيل إلى 69 ولاية</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#059669] shrink-0" />
+                  <span>دفع عند الاستلام ومعاينة</span>
+                </div>
+              </div>
+            </div>
+          ) : confirmedOrder ? (
             <OrderConfirmation
               order={confirmedOrder}
               onReset={() => setConfirmedOrder(null)}

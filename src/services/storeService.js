@@ -14,8 +14,10 @@ import {
 } from 'firebase/firestore';
 import productsData from '../data/products.json';
 import wilayasData from '../data/wilayas.json';
+import { TRENDING_SEED_BATCH, trendingElectronics75 } from '../data/trendingElectronics75';
 import { db, isFirebaseConfigured } from '../lib/firebase';
 import { exportCsvNativeOrWeb } from '../lib/nativeBridge';
+import { resolveAssetUrl } from '../utils/fallbackImage';
 
 /**
  * MAASSEM STORE (متجر معصم) — Modular Data Service Layer (Phase 2)
@@ -273,16 +275,27 @@ function normalizeTimestamp(ts) {
 }
 
 function normalizeProduct(raw, docId) {
-  const images = Array.isArray(raw.images) && raw.images.length > 0
-    ? raw.images.filter(Boolean)
-    : raw.image
-      ? [raw.image]
-      : ['/products/watch-ultra.svg'];
+  const rawImages =
+    Array.isArray(raw.images) && raw.images.length > 0
+      ? raw.images.filter(Boolean)
+      : raw.image
+        ? [raw.image]
+        : ['/products/watch-ultra.svg'];
+
+  const images = rawImages.map((u) => resolveAssetUrl(u));
 
   const price = Number(raw.price) || 0;
   const oldPrice = Number(raw.oldPrice) || 0;
   const computedDiscount =
     oldPrice > price ? Math.round(((oldPrice - price) / oldPrice) * 100) : 0;
+
+  const stock = Math.max(0, Number(raw.stock ?? (raw.inStock === false ? 0 : 10)));
+  const inStock = raw.inStock !== undefined ? Boolean(raw.inStock) : stock > 0;
+  const specs = Array.isArray(raw.specs)
+    ? raw.specs
+    : Array.isArray(raw.features)
+      ? raw.features
+      : [];
 
   return {
     ...raw,
@@ -296,7 +309,13 @@ function normalizeProduct(raw, docId) {
       raw.discountPercent !== undefined ? Number(raw.discountPercent) : computedDiscount,
     rating: Number(raw.rating) || 4.8,
     reviewsCount: Number(raw.reviewsCount) || 24,
-    stock: Number(raw.stock ?? 10),
+    stock,
+    inStock,
+    availabilityLabel:
+      raw.availabilityLabel || (inStock ? '' : 'نفدت الدفعة — قريباً'),
+    seedBatch: raw.seedBatch || '',
+    isTrending: Boolean(raw.isTrending),
+    manuallyEdited: Boolean(raw.manuallyEdited),
     active: raw.active !== false,
     image: images[0],
     images,
@@ -305,7 +324,8 @@ function normalizeProduct(raw, docId) {
       sizes: Array.isArray(raw.variants?.sizes) ? raw.variants.sizes : []
     },
     description: raw.description || '',
-    features: Array.isArray(raw.features) ? raw.features : []
+    specs,
+    features: Array.isArray(raw.features) ? raw.features : specs
   };
 }
 
@@ -462,7 +482,9 @@ export async function getProducts() {
     }
   }
   await delay(90);
-  return productsData.map((item) => normalizeProduct(item, item.id));
+  return [...productsData, ...trendingElectronics75].map((item) =>
+    normalizeProduct(item, item.id)
+  );
 }
 
 export async function getProductById(productId) {
@@ -477,7 +499,7 @@ export async function getProductById(productId) {
     }
   }
   await delay(70);
-  const found = productsData.find((item) => item.id === productId);
+  const found = [...productsData, ...trendingElectronics75].find((item) => item.id === productId);
   return found ? normalizeProduct(found, found.id) : null;
 }
 
@@ -635,6 +657,8 @@ export async function saveProductAdmin(productInput) {
 
   const images = (productInput.images || []).map((u) => String(u).trim()).filter(Boolean);
   const primaryImage = images[0] || '/products/watch-ultra.svg';
+  const stock = Math.max(0, Number(productInput.stock) || 0);
+  const inStock = stock > 0;
 
   const payload = {
     id,
@@ -646,7 +670,9 @@ export async function saveProductAdmin(productInput) {
     discountPercent,
     rating: Number(productInput.rating) || 4.8,
     reviewsCount: Number(productInput.reviewsCount) || 12,
-    stock: Math.max(0, Number(productInput.stock) || 0),
+    stock,
+    inStock,
+    availabilityLabel: inStock ? '' : 'نفدت الدفعة — قريباً',
     badge: String(productInput.badge || '').trim(),
     active: productInput.active !== false,
     image: primaryImage,
@@ -657,6 +683,7 @@ export async function saveProductAdmin(productInput) {
     },
     description: String(productInput.description || '').trim(),
     features: Array.isArray(productInput.features) ? productInput.features : [],
+    manuallyEdited: true,
     updatedAt: serverTimestamp()
   };
 
@@ -672,9 +699,110 @@ export async function toggleProductActiveAdmin(productId, active) {
   });
 }
 
+export async function toggleProductStockAdmin(productId, nextInStock) {
+  assertFirebaseReady();
+  const inStock = Boolean(nextInStock);
+  await updateDoc(doc(db, 'products', productId), {
+    inStock,
+    stock: inStock ? 10 : 0,
+    availabilityLabel: inStock ? '' : 'نفدت الدفعة — قريباً',
+    manuallyEdited: true,
+    updatedAt: serverTimestamp()
+  });
+}
+
 export async function deleteProductAdmin(productId) {
   assertFirebaseReady();
   await deleteDoc(doc(db, 'products', productId));
+}
+
+export async function importTrendingCatalog75Admin() {
+  assertFirebaseReady();
+  const existingSnap = await getDocs(collection(db, 'products'));
+  const manuallyEditedIds = new Set();
+  existingSnap.docs.forEach((d) => {
+    const data = d.data();
+    if (data?.manuallyEdited === true) {
+      manuallyEditedIds.add(d.id);
+    }
+  });
+
+  const batch = writeBatch(db);
+  let imported = 0;
+  let skipped = 0;
+
+  trendingElectronics75.forEach((item) => {
+    if (manuallyEditedIds.has(item.id)) {
+      skipped += 1;
+      return;
+    }
+    batch.set(
+      doc(db, 'products', item.id),
+      {
+        ...item,
+        seedBatch: TRENDING_SEED_BATCH,
+        manuallyEdited: false,
+        updatedAt: serverTimestamp()
+      },
+      { merge: true }
+    );
+    imported += 1;
+  });
+
+  if (imported > 0) {
+    await batch.commit();
+  }
+
+  return {
+    imported,
+    skipped,
+    total: trendingElectronics75.length
+  };
+}
+
+export async function updateTrendingImagesOnlyAdmin() {
+  assertFirebaseReady();
+  const existingSnap = await getDocs(collection(db, 'products'));
+  const existingIds = new Set(existingSnap.docs.map((d) => d.id));
+
+  const batch = writeBatch(db);
+  let updated = 0;
+
+  trendingElectronics75.forEach((item) => {
+    if (!existingIds.has(item.id)) return;
+    batch.update(doc(db, 'products', item.id), {
+      image: item.image,
+      images: item.images,
+      updatedAt: serverTimestamp()
+    });
+    updated += 1;
+  });
+
+  if (updated > 0) {
+    await batch.commit();
+  }
+
+  return { updated };
+}
+
+export async function deleteTrendingCatalog75Admin() {
+  assertFirebaseReady();
+  const existingSnap = await getDocs(collection(db, 'products'));
+  const toDelete = existingSnap.docs.filter(
+    (d) => d.data()?.seedBatch === TRENDING_SEED_BATCH
+  );
+
+  if (toDelete.length === 0) {
+    return { deleted: 0 };
+  }
+
+  const batch = writeBatch(db);
+  toDelete.forEach((d) => {
+    batch.delete(doc(db, 'products', d.id));
+  });
+  await batch.commit();
+
+  return { deleted: toDelete.length };
 }
 
 export async function getAllOrdersAdmin() {
@@ -921,6 +1049,21 @@ export function buildAdminCustomerWhatsAppUrl(order) {
 export function buildGeneralWhatsAppUrl(storeWhatsAppNumber) {
   const phone = getWhatsAppNumber(storeWhatsAppNumber);
   const text = 'السلام عليكم متجر معصم (MAASSEM STORE)، لدي استفسار حول المنتجات والتوصيل.';
+  return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+}
+
+export function buildNotifyMeWhatsAppUrl(product, storeWhatsAppNumber) {
+  const configured =
+    storeWhatsAppNumber && storeWhatsAppNumber !== '213500000000'
+      ? storeWhatsAppNumber
+      : import.meta.env.VITE_WHATSAPP_NUMBER || '213655252836';
+  const phone = String(configured).replace(/[^\d]/g, '') || '213655252836';
+  const text = [
+    'السلام عليكم متجر معصم (MAASSEM STORE) 👋',
+    'أرغب في إعلامي فور توفر هذا المنتج:',
+    `المنتج: ${product?.name || ''}`,
+    `السعر المعروض: ${formatDzd(product?.price || 0)}`
+  ].join('\n');
   return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
 }
 

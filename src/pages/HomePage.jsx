@@ -15,10 +15,10 @@ import {
   Truck
 } from 'lucide-react';
 import { getProducts } from '../services/storeService';
+import { TRENDING_CATEGORIES } from '../data/trendingElectronics75';
 import ProductCard from '../components/ProductCard';
 import { useStore } from '../context/StoreContext';
 
-const CATEGORIES = ['الكل', 'ساعات', 'إلكترونيات', 'إكسسوارات', 'أدوات منزلية'];
 const TRUST_PILL_ICONS = [Truck, Banknote, RotateCcw];
 const FEATURE_CARD_ICONS = [Truck, ShieldCheck];
 
@@ -43,17 +43,38 @@ export default function HomePage() {
     fetchProducts();
   }, []);
 
+  const categoryPills = useMemo(() => {
+    const dynamicCats = [];
+    products.forEach((p) => {
+      if (p.category && !TRENDING_CATEGORIES.includes(p.category) && !dynamicCats.includes(p.category)) {
+        dynamicCats.push(p.category);
+      }
+    });
+    return ['الكل', 'المتوفر الآن', ...TRENDING_CATEGORIES, ...dynamicCats];
+  }, [products]);
+
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return products.filter((product) => {
+    const matched = products.filter((product) => {
       const matchesCategory =
-        selectedCategory === 'الكل' || product.category === selectedCategory;
+        selectedCategory === 'الكل'
+          ? true
+          : selectedCategory === 'المتوفر الآن'
+            ? product.inStock !== false
+            : product.category === selectedCategory;
       const matchesQuery =
         !q ||
         product.name.toLowerCase().includes(q) ||
         product.category.toLowerCase().includes(q) ||
         product.description.toLowerCase().includes(q);
       return matchesCategory && matchesQuery;
+    });
+
+    // Always display inStock: true products FIRST, followed by out-of-stock showcase items
+    return [...matched].sort((a, b) => {
+      const aIn = a.inStock !== false ? 1 : 0;
+      const bIn = b.inStock !== false ? 1 : 0;
+      return bIn - aIn;
     });
   }, [products, selectedCategory, searchQuery]);
 
@@ -254,7 +275,7 @@ export default function HomePage() {
 
         {/* Scrollable Category Pills */}
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-          {CATEGORIES.map((category) => {
+          {categoryPills.map((category) => {
             const active = selectedCategory === category;
             return (
               <button

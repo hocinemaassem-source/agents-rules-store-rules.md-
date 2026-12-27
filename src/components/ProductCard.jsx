@@ -1,15 +1,20 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ShoppingBag, Star, Zap } from 'lucide-react';
-import { formatDzd } from '../services/storeService';
+import { Bell, ShoppingBag, Star, Zap } from 'lucide-react';
+import { buildNotifyMeWhatsAppUrl, formatDzd } from '../services/storeService';
 import { useStore } from '../context/StoreContext';
+import { handleProductImageError } from '../utils/fallbackImage';
 
 export default function ProductCard({ product }) {
-  const { addToCart } = useStore();
+  const { addToCart, storeSettings } = useStore();
   const location = useLocation();
   const productPath = location.pathname.startsWith('/preview')
     ? `/preview/product/${product.id}`
     : `/product/${product.id}`;
+
+  const isInStock = product.inStock !== false;
+  const outOfStockLabel = product.availabilityLabel || 'نفدت الدفعة — قريباً';
+  const notifyUrl = buildNotifyMeWhatsAppUrl(product, storeSettings?.whatsappNumber);
 
   return (
     <article className="group bg-[#FFFFFF] border border-[#E8E5DF] rounded-2xl overflow-hidden flex flex-col hover:shadow-md hover:border-[#B45309]/35 transition-all">
@@ -20,7 +25,11 @@ export default function ProductCard({ product }) {
         <img
           src={product.image}
           alt={product.name}
-          className="w-full h-full object-contain p-3 sm:p-4 group-hover:scale-105 transition-transform duration-300"
+          loading="lazy"
+          onError={(e) => handleProductImageError(e, product)}
+          className={`w-full h-full object-contain p-3 sm:p-4 group-hover:scale-105 transition-transform duration-300 ${
+            !isInStock ? 'opacity-90' : ''
+          }`}
         />
         {product.discountPercent > 0 && (
           <span
@@ -33,10 +42,19 @@ export default function ProductCard({ product }) {
             -{product.discountPercent}%
           </span>
         )}
-        {product.badge && (
-          <span className="absolute top-2.5 left-2.5 px-2 py-1 rounded-lg bg-[#1C1917]/85 text-[#FDE68A] text-[10px] sm:text-[11px] font-bold backdrop-blur-sm">
-            {product.badge}
+        {!isInStock ? (
+          <span
+            data-testid="out-of-stock-badge"
+            className="absolute bottom-2.5 right-2.5 left-2.5 text-center px-2.5 py-1 rounded-lg bg-[#1C1917]/90 text-[#FDE68A] border border-[#F59E0B]/35 text-[10px] sm:text-[11px] font-extrabold backdrop-blur-sm"
+          >
+            {outOfStockLabel}
           </span>
+        ) : (
+          product.badge && (
+            <span className="absolute top-2.5 left-2.5 px-2 py-1 rounded-lg bg-[#1C1917]/85 text-[#FDE68A] text-[10px] sm:text-[11px] font-bold backdrop-blur-sm">
+              {product.badge}
+            </span>
+          )
         )}
       </Link>
 
@@ -71,27 +89,40 @@ export default function ProductCard({ product }) {
             )}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-            <Link
-              to={productPath}
-              style={{
-                backgroundColor: 'var(--ms-primary, #B45309)',
-                color: 'var(--ms-primary-text, #FFFFFF)'
-              }}
-              className="min-h-[44px] px-2.5 rounded-xl hover:opacity-95 text-xs font-bold inline-flex items-center justify-center gap-1 transition-opacity"
+          {isInStock ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              <Link
+                to={productPath}
+                style={{
+                  backgroundColor: 'var(--ms-primary, #B45309)',
+                  color: 'var(--ms-primary-text, #FFFFFF)'
+                }}
+                className="min-h-[44px] px-2.5 rounded-xl hover:opacity-95 text-xs font-bold inline-flex items-center justify-center gap-1 transition-opacity"
+              >
+                <Zap className="w-3.5 h-3.5 shrink-0" />
+                <span>طلب سريع</span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => addToCart(product)}
+                className="min-h-[44px] px-2.5 rounded-xl border border-[#E8E5DF] bg-[#F8F7F4] hover:bg-[#EAE6DF] text-[#1C1917] text-xs font-bold inline-flex items-center justify-center gap-1 transition-colors"
+              >
+                <ShoppingBag className="w-3.5 h-3.5 shrink-0 text-[#B45309]" />
+                <span>أضف للسلة</span>
+              </button>
+            </div>
+          ) : (
+            <a
+              href={notifyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="notify-me-btn"
+              className="w-full min-h-[44px] px-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-[#FFFFFF] text-[11px] sm:text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition-colors shadow-sm"
             >
-              <Zap className="w-3.5 h-3.5 shrink-0" />
-              <span>طلب سريع</span>
-            </Link>
-            <button
-              type="button"
-              onClick={() => addToCart(product)}
-              className="min-h-[44px] px-2.5 rounded-xl border border-[#E8E5DF] bg-[#F8F7F4] hover:bg-[#EAE6DF] text-[#1C1917] text-xs font-bold inline-flex items-center justify-center gap-1 transition-colors"
-            >
-              <ShoppingBag className="w-3.5 h-3.5 shrink-0 text-[#B45309]" />
-              <span>أضف للسلة</span>
-            </button>
-          </div>
+              <Bell className="w-3.5 h-3.5 shrink-0" />
+              <span>أخبرني عند التوفر</span>
+            </a>
+          )}
         </div>
       </div>
     </article>
