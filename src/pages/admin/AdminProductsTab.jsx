@@ -3,11 +3,9 @@ import {
   AlertCircle,
   CheckCircle2,
   Database,
-  Download,
   Edit3,
   Eye,
   EyeOff,
-  Image as ImageIcon,
   ImagePlus,
   Link2,
   Loader2,
@@ -16,46 +14,32 @@ import {
   Plus,
   RefreshCw,
   Search,
-  Sparkles,
   Trash2,
   X
 } from 'lucide-react';
 import {
   deleteProductAdmin,
-  deleteTrendingCatalog75Admin,
   formatDzd,
   getAllProductsAdmin,
-  importTrendingCatalog75Admin,
   saveProductAdmin,
   seedInitialData,
   toggleProductActiveAdmin,
-  toggleProductStockAdmin,
-  updateTrendingImagesOnlyAdmin
+  toggleProductStockAdmin
 } from '../../services/storeService';
 import {
   isCloudinaryConfigured,
   uploadImageToCloudinary
 } from '../../services/cloudinaryService';
-import {
-  TRENDING_CATEGORIES,
-  TRENDING_SEED_BATCH
-} from '../../data/trendingElectronics75';
 import { useStore } from '../../context/StoreContext';
 import { handleProductImageError } from '../../utils/fallbackImage';
 
-const CATEGORIES = [
-  ...TRENDING_CATEGORIES,
-  'ساعات',
-  'إلكترونيات',
-  'إكسسوارات',
-  'أدوات منزلية'
-];
+const CATEGORIES = ['ساعات', 'إلكترونيات', 'إكسسوارات', 'أدوات منزلية'];
 
 const EMPTY_FORM = {
   id: '',
   name: '',
   shortName: '',
-  category: 'السماعات والصوتيات',
+  category: 'ساعات',
   price: '',
   oldPrice: '',
   stock: '15',
@@ -72,8 +56,6 @@ export default function AdminProductsTab() {
   const [products, setProducts] = useState([]);
   const [status, setStatus] = useState('loading');
   const [isSeeding, setIsSeeding] = useState(false);
-  const [batchBusy, setBatchBusy] = useState(''); // '' | 'import' | 'images' | 'delete'
-  const [confirmDeleteBatch, setConfirmDeleteBatch] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -97,11 +79,6 @@ export default function AdminProductsTab() {
   useEffect(() => {
     loadProducts();
   }, []);
-
-  const trendingCount = useMemo(
-    () => products.filter((p) => p.seedBatch === TRENDING_SEED_BATCH).length,
-    [products]
-  );
 
   const visibleProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -136,54 +113,6 @@ export default function AdminProductsTab() {
     }
   };
 
-  const handleImportTrending75 = async () => {
-    setBatchBusy('import');
-    try {
-      const res = await importTrendingCatalog75Admin();
-      showToast(
-        `تم استيراد ${res.imported} جهازاً بنجاح${res.skipped > 0 ? ` (مع الحفاظ على ${res.skipped} منتجاً معدّلاً يدوياً)` : ''}!`,
-        'success'
-      );
-      await loadProducts();
-    } catch (err) {
-      showToast(err.message || 'تعذر استيراد كتالوج الأجهزة الـ 75.', 'error');
-    } finally {
-      setBatchBusy('');
-    }
-  };
-
-  const handleUpdateTrendingImages = async () => {
-    setBatchBusy('images');
-    try {
-      const res = await updateTrendingImagesOnlyAdmin();
-      showToast(
-        res.updated > 0
-          ? `تم تحديث صور ${res.updated} جهازاً بنجاح دون المساس بتعديلاتك.`
-          : 'لا توجد أجهزة مستوردة لتحديث صورها — اضغط استيراد 75 جهاز أولاً.',
-        res.updated > 0 ? 'success' : 'info'
-      );
-      await loadProducts();
-    } catch (err) {
-      showToast(err.message || 'تعذر تحديث صور الكتالوج.', 'error');
-    } finally {
-      setBatchBusy('');
-    }
-  };
-
-  const handleDeleteTrending75 = async () => {
-    setBatchBusy('delete');
-    try {
-      const res = await deleteTrendingCatalog75Admin();
-      showToast(`تم حذف ${res.deleted} منتجاً من الكتالوج المستورد فقط.`, 'info');
-      setConfirmDeleteBatch(false);
-      await loadProducts();
-    } catch (err) {
-      showToast(err.message || 'تعذر حذف الكتالوج المستورد.', 'error');
-    } finally {
-      setBatchBusy('');
-    }
-  };
-
   const openCreateForm = () => {
     setForm(EMPTY_FORM);
     setManualImageUrl('');
@@ -196,7 +125,7 @@ export default function AdminProductsTab() {
       id: prod.id,
       name: prod.name || '',
       shortName: prod.shortName || '',
-      category: prod.category || 'السماعات والصوتيات',
+      category: prod.category || 'ساعات',
       price: String(prod.price ?? ''),
       oldPrice: String(prod.oldPrice ?? ''),
       stock: String(prod.stock ?? 0),
@@ -376,75 +305,16 @@ export default function AdminProductsTab() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-black text-[#1C1917]">إدارة المنتجات ({products.length})</h2>
-          <p className="text-xs text-[#57534E]">أضف منتجات جديدة أو استورد كتالوج الأجهزة الترند بضغطة زر.</p>
+          <p className="text-xs text-[#57534E]">أضف منتجات جديدة مع ضغط تلقائي للصور إلى WebP.</p>
         </div>
         <button
           type="button"
           onClick={openCreateForm}
-          className="min-h-[44px] px-4 rounded-xl bg-[#B45309] hover:bg-[#92400E] text-[#FFFFFF] text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5"
+          className="min-h-[44px] px-4 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-[#FFFFFF] text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5"
         >
           <Plus className="w-4 h-4" />
           <span>إضافة منتج</span>
         </button>
-      </div>
-
-      {/* Trending 75 Electronics Batch Importer Panel */}
-      <div className="p-4 rounded-2xl bg-[#FFFFFF] border border-[#E8E5DF] space-y-3">
-        <div className="flex items-start justify-between gap-2">
-          <div className="space-y-0.5">
-            <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-black text-[#1C1917]">
-              <Sparkles className="w-4 h-4 text-[#B45309]" />
-              <span>الكتالوج الترند — 75 جهازاً</span>
-            </div>
-            <p className="text-[11px] sm:text-xs text-[#57534E]">
-              استورد 75 جهازاً إلكترونياً مطلوباً في الجزائر بحالة «نفدت الدفعة — قريباً» لقياس الطلب
-              عبر واتساب، مع الحفاظ تلقائياً على أي منتج قمت بتعديله.
-            </p>
-          </div>
-          <span className="px-2.5 py-1 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-[11px] font-extrabold text-[#B45309] shrink-0">
-            مستورد: {trendingCount} / 75
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <button
-            type="button"
-            onClick={handleImportTrending75}
-            disabled={Boolean(batchBusy)}
-            className="min-h-[44px] px-3.5 rounded-xl bg-[#1C1917] hover:bg-[#272017] disabled:opacity-60 text-[#FFFFFF] text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition-colors"
-          >
-            {batchBusy === 'import' ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <Download className="w-4 h-4 text-[#F59E0B]" />
-            )}
-            <span>استيراد 75 جهاز دفعة واحدة</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleUpdateTrendingImages}
-            disabled={Boolean(batchBusy) || trendingCount === 0}
-            className="min-h-[44px] px-3.5 rounded-xl border border-[#E8E5DF] bg-[#F8F7F4] hover:bg-[#EAE6DF] disabled:opacity-50 text-[#1C1917] text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition-colors"
-          >
-            {batchBusy === 'images' ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <ImageIcon className="w-4 h-4 text-[#B45309]" />
-            )}
-            <span>تحديث الصور فقط</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setConfirmDeleteBatch(true)}
-            disabled={Boolean(batchBusy) || trendingCount === 0}
-            className="min-h-[44px] px-3.5 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 disabled:opacity-50 text-red-700 text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition-colors"
-          >
-            <Trash2 className="w-4 h-4" />
-            <span>حذف الكتالوج المستورد (75)</span>
-          </button>
-        </div>
       </div>
 
       {/* One-click Seed Button when Firestore products collection is empty */}
@@ -482,7 +352,7 @@ export default function AdminProductsTab() {
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="ابحث بالاسم أو الفئة أو الرمز (trend-01)..."
+            placeholder="ابحث بالاسم أو الفئة..."
             className="w-full min-h-[44px] pr-10 pl-3 rounded-xl border border-[#E8E5DF] bg-[#FFFFFF] text-xs sm:text-sm text-[#1C1917] placeholder:text-[#57534E]"
           />
         </div>
@@ -880,49 +750,6 @@ export default function AdminProductsTab() {
                 className="min-h-[44px] rounded-xl bg-red-600 hover:bg-red-700 text-[#FFFFFF] text-xs font-extrabold"
               >
                 نعم، احذف
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Delete Imported 75-Item Batch Confirmation Modal */}
-      {confirmDeleteBatch && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div
-            className="fixed inset-0 bg-[#1C1917]/60"
-            onClick={() => !batchBusy && setConfirmDeleteBatch(false)}
-          />
-          <div className="relative z-10 w-full max-w-sm bg-[#FFFFFF] rounded-2xl border border-[#E8E5DF] p-5 space-y-4 shadow-2xl">
-            <h3 className="text-base font-black text-[#1C1917]">
-              حذف الكتالوج المستورد ({trendingCount} جهاز)
-            </h3>
-            <p className="text-xs sm:text-sm text-[#57534E] leading-relaxed">
-              سيتم حذف المنتجات المستوردة من دفعة{' '}
-              <strong dir="ltr">trending-electronics-75</strong> فقط، ولن يتم المساس بمنتجاتك
-              الخاصة الأخرى.
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                disabled={Boolean(batchBusy)}
-                onClick={() => setConfirmDeleteBatch(false)}
-                className="min-h-[44px] rounded-xl border border-[#E8E5DF] bg-[#F8F7F4] text-xs font-bold"
-              >
-                إلغاء
-              </button>
-              <button
-                type="button"
-                disabled={Boolean(batchBusy)}
-                onClick={handleDeleteTrending75}
-                className="min-h-[44px] rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-60 text-[#FFFFFF] text-xs font-extrabold inline-flex items-center justify-center gap-1.5"
-              >
-                {batchBusy === 'delete' && <Loader2 className="w-4 h-4 animate-spin" />}
-                <span>نعم، احذف الدفعة</span>
               </button>
             </div>
           </div>

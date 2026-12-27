@@ -15,10 +15,10 @@ import {
   Truck
 } from 'lucide-react';
 import { getProducts } from '../services/storeService';
-import { TRENDING_CATEGORIES } from '../data/trendingElectronics75';
 import ProductCard from '../components/ProductCard';
 import { useStore } from '../context/StoreContext';
 
+const BASE_CATEGORIES = ['ساعات', 'إلكترونيات', 'إكسسوارات', 'أدوات منزلية'];
 const TRUST_PILL_ICONS = [Truck, Banknote, RotateCcw];
 const FEATURE_CARD_ICONS = [Truck, ShieldCheck];
 
@@ -46,11 +46,11 @@ export default function HomePage() {
   const categoryPills = useMemo(() => {
     const dynamicCats = [];
     products.forEach((p) => {
-      if (p.category && !TRENDING_CATEGORIES.includes(p.category) && !dynamicCats.includes(p.category)) {
+      if (p.category && !BASE_CATEGORIES.includes(p.category) && !dynamicCats.includes(p.category)) {
         dynamicCats.push(p.category);
       }
     });
-    return ['الكل', 'المتوفر الآن', ...TRENDING_CATEGORIES, ...dynamicCats];
+    return ['الكل', 'المتوفر الآن', ...BASE_CATEGORIES, ...dynamicCats];
   }, [products]);
 
   const filteredProducts = useMemo(() => {

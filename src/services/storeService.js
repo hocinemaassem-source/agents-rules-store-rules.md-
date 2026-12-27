@@ -14,7 +14,6 @@ import {
 } from 'firebase/firestore';
 import productsData from '../data/products.json';
 import wilayasData from '../data/wilayas.json';
-import { TRENDING_SEED_BATCH, trendingElectronics75 } from '../data/trendingElectronics75';
 import { db, isFirebaseConfigured } from '../lib/firebase';
 import { exportCsvNativeOrWeb } from '../lib/nativeBridge';
 import { resolveAssetUrl } from '../utils/fallbackImage';
@@ -482,9 +481,7 @@ export async function getProducts() {
     }
   }
   await delay(90);
-  return [...productsData, ...trendingElectronics75].map((item) =>
-    normalizeProduct(item, item.id)
-  );
+  return productsData.map((item) => normalizeProduct(item, item.id));
 }
 
 export async function getProductById(productId) {
@@ -499,7 +496,7 @@ export async function getProductById(productId) {
     }
   }
   await delay(70);
-  const found = [...productsData, ...trendingElectronics75].find((item) => item.id === productId);
+  const found = productsData.find((item) => item.id === productId);
   return found ? normalizeProduct(found, found.id) : null;
 }
 
@@ -714,95 +711,6 @@ export async function toggleProductStockAdmin(productId, nextInStock) {
 export async function deleteProductAdmin(productId) {
   assertFirebaseReady();
   await deleteDoc(doc(db, 'products', productId));
-}
-
-export async function importTrendingCatalog75Admin() {
-  assertFirebaseReady();
-  const existingSnap = await getDocs(collection(db, 'products'));
-  const manuallyEditedIds = new Set();
-  existingSnap.docs.forEach((d) => {
-    const data = d.data();
-    if (data?.manuallyEdited === true) {
-      manuallyEditedIds.add(d.id);
-    }
-  });
-
-  const batch = writeBatch(db);
-  let imported = 0;
-  let skipped = 0;
-
-  trendingElectronics75.forEach((item) => {
-    if (manuallyEditedIds.has(item.id)) {
-      skipped += 1;
-      return;
-    }
-    batch.set(
-      doc(db, 'products', item.id),
-      {
-        ...item,
-        seedBatch: TRENDING_SEED_BATCH,
-        manuallyEdited: false,
-        updatedAt: serverTimestamp()
-      },
-      { merge: true }
-    );
-    imported += 1;
-  });
-
-  if (imported > 0) {
-    await batch.commit();
-  }
-
-  return {
-    imported,
-    skipped,
-    total: trendingElectronics75.length
-  };
-}
-
-export async function updateTrendingImagesOnlyAdmin() {
-  assertFirebaseReady();
-  const existingSnap = await getDocs(collection(db, 'products'));
-  const existingIds = new Set(existingSnap.docs.map((d) => d.id));
-
-  const batch = writeBatch(db);
-  let updated = 0;
-
-  trendingElectronics75.forEach((item) => {
-    if (!existingIds.has(item.id)) return;
-    batch.update(doc(db, 'products', item.id), {
-      image: item.image,
-      images: item.images,
-      updatedAt: serverTimestamp()
-    });
-    updated += 1;
-  });
-
-  if (updated > 0) {
-    await batch.commit();
-  }
-
-  return { updated };
-}
-
-export async function deleteTrendingCatalog75Admin() {
-  assertFirebaseReady();
-  const existingSnap = await getDocs(collection(db, 'products'));
-  const toDelete = existingSnap.docs.filter(
-    (d) => d.data()?.seedBatch === TRENDING_SEED_BATCH
-  );
-
-  if (toDelete.length === 0) {
-    return { deleted: 0 };
-  }
-
-  const batch = writeBatch(db);
-  toDelete.forEach((d) => {
-    batch.delete(doc(db, 'products', d.id));
-  });
-  await batch.commit();
-
-  return { deleted: toDelete.length };
 }
 
 export async function getAllOrdersAdmin() {
