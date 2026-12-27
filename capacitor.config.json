@@ -1,0 +1,15 @@
+{
+  "appId": "com.maassem.admin",
+  "appName": "إدارة معصم",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "backgroundColor": "#111111",
+      "launchAutoHide": true,
+      "launchShowDuration": 1500
+    }
+  }
+}

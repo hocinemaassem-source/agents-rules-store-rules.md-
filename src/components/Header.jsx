@@ -16,26 +16,27 @@ export default function Header() {
   } = useStore();
   const location = useLocation();
   const navigate = useNavigate();
+  const homePath = location.pathname.startsWith('/preview') ? '/preview' : '/';
 
   const handleSearchToggle = () => {
     const nextOpen = !isSearchOpen;
     setIsSearchOpen(nextOpen);
-    if (nextOpen && location.pathname !== '/') {
-      navigate('/');
+    if (nextOpen && location.pathname !== homePath) {
+      navigate(homePath);
     }
   };
 
   const handleSearchInput = (e) => {
     setSearchQuery(e.target.value);
-    if (location.pathname !== '/') {
-      navigate('/');
+    if (location.pathname !== homePath) {
+      navigate(homePath);
     }
   };
 
   return (
     <header className="sticky top-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#E8E5DF]">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
-        <Link to="/" className="flex items-center gap-2.5 min-w-0 group">
+        <Link to={homePath} className="flex items-center gap-2.5 min-w-0 group">
           <BrandLogo size={42} />
           <div className="min-w-0">
             <div className="text-sm sm:text-base font-extrabold tracking-tight text-[#1C1917] leading-tight truncate">

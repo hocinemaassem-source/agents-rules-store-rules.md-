@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowRight,
@@ -21,6 +21,8 @@ import { useStore } from '../context/StoreContext';
 
 export default function ProductDetailPage() {
   const { id } = useParams();
+  const location = useLocation();
+  const homePath = location.pathname.startsWith('/preview') ? '/preview' : '/';
   const { addToCart } = useStore();
 
   const [product, setProduct] = useState(null);
@@ -91,7 +93,7 @@ export default function ProductDetailPage() {
           ربما تم نقل المنتج أو تعديل رابطه. يمكنك العودة إلى الرئيسية لتصفح كل العروض.
         </p>
         <Link
-          to="/"
+          to={homePath}
           className="min-h-[44px] px-5 rounded-xl bg-[#B45309] hover:bg-[#92400E] text-white text-sm font-bold inline-flex items-center gap-2"
         >
           <ArrowRight className="w-4 h-4" />
@@ -117,7 +119,7 @@ export default function ProductDetailPage() {
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-6">
       <nav aria-label="مسار التنقل" className="flex items-center gap-2 text-xs sm:text-sm text-[#57534E]">
-        <Link to="/" className="hover:text-[#B45309] font-bold inline-flex items-center gap-1">
+        <Link to={homePath} className="hover:text-[#B45309] font-bold inline-flex items-center gap-1">
           <ArrowRight className="w-4 h-4" />
           <span>الرئيسية</span>
         </Link>

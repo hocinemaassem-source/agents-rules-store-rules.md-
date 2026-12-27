@@ -15,6 +15,7 @@ import {
 import productsData from '../data/products.json';
 import wilayasData from '../data/wilayas.json';
 import { db, isFirebaseConfigured } from '../lib/firebase';
+import { exportCsvNativeOrWeb } from '../lib/nativeBridge';
 
 /**
  * MAASSEM STORE (متجر معصم) — Modular Data Service Layer (Phase 2)
@@ -719,7 +720,7 @@ function escapeCsvCell(value) {
   return str;
 }
 
-export function exportOrdersToCsv(orders, filenamePrefix = 'maassem-orders') {
+export async function exportOrdersToCsv(orders, filenamePrefix = 'maassem-orders') {
   const headers = [
     'OrderID',
     'Date',
@@ -767,14 +768,7 @@ export function exportOrdersToCsv(orders, filenamePrefix = 'maassem-orders') {
   const csvContent =
     '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\r\n');
 
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
   const stamp = new Date().toISOString().slice(0, 10);
-  link.href = url;
-  link.download = `${filenamePrefix}-${stamp}.csv`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+  const filename = `${filenamePrefix}-${stamp}.csv`;
+  return exportCsvNativeOrWeb(csvContent, filename);
 }

@@ -125,23 +125,31 @@ export default function AdminOrdersTab() {
     }
   };
 
-  const handleExportFiltered = () => {
+  const handleExportFiltered = async () => {
     if (filteredOrders.length === 0) {
       showToast('لا توجد طلبات لتصديرها حالياً.', 'info');
       return;
     }
-    exportOrdersToCsv(filteredOrders, 'maassem-orders-filtered');
-    showToast(`تم تصدير ${filteredOrders.length} طلب بصيغة CSV (UTF-8 BOM)`, 'success');
+    try {
+      await exportOrdersToCsv(filteredOrders, 'maassem-orders-filtered');
+      showToast(`تم تصدير ${filteredOrders.length} طلب بصيغة CSV (UTF-8 BOM)`, 'success');
+    } catch (err) {
+      showToast(err?.message || 'تعذر تصدير ملف CSV.', 'error');
+    }
   };
 
-  const handleExportTodayConfirmed = () => {
+  const handleExportTodayConfirmed = async () => {
     const list = orders.filter((o) => isSameLocalDay(o.createdAt) && o.status === 'مؤكد');
     if (list.length === 0) {
       showToast('لا توجد طلبات مؤكدة لليوم لتصديرها.', 'info');
       return;
     }
-    exportOrdersToCsv(list, 'maassem-confirmed-today');
-    showToast(`تم تصدير ${list.length} طلب مؤكد لليوم (جاهز لـ Yalidine / ZR Express)`, 'success');
+    try {
+      await exportOrdersToCsv(list, 'maassem-confirmed-today');
+      showToast(`تم تصدير ${list.length} طلب مؤكد لليوم (جاهز لـ Yalidine / ZR Express)`, 'success');
+    } catch (err) {
+      showToast(err?.message || 'تعذر تصدير ملف CSV.', 'error');
+    }
   };
 
   return (

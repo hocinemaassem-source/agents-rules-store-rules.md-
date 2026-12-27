@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ClipboardList, MessageCircle, ShieldCheck, Truck } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 import { useStore } from '../context/StoreContext';
@@ -7,6 +7,8 @@ import { buildGeneralWhatsAppUrl } from '../services/storeService';
 
 export default function Footer() {
   const { setIsDemoOrdersOpen, storeSettings } = useStore();
+  const location = useLocation();
+  const homePath = location.pathname.startsWith('/preview') ? '/preview' : '/';
   const whatsappUrl = buildGeneralWhatsAppUrl(storeSettings?.whatsappNumber);
 
   return (
@@ -30,7 +32,7 @@ export default function Footer() {
           <h3 className="text-sm font-black text-[#1C1917]">روابط سريعة</h3>
           <ul className="space-y-2 text-xs sm:text-sm text-[#57534E]">
             <li>
-              <Link to="/" className="hover:text-[#B45309] font-semibold transition-colors">
+              <Link to={homePath} className="hover:text-[#B45309] font-semibold transition-colors">
                 الرئيسية وتصفح المنتجات
               </Link>
             </li>

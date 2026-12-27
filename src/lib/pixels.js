@@ -1,13 +1,43 @@
+import { Capacitor } from '@capacitor/core';
+
 /**
  * Dynamic Meta Pixel & TikTok Pixel Manager for MAASSEM STORE (متجر معصم)
  *
  * - Injects pixel scripts ONLY when valid IDs exist in `store_settings/main`.
  * - Fires `PageView` on route transitions, `ViewContent` on product pages,
  *   and `Purchase` ONLY after `createOrder` resolves successfully.
+ * - PIXEL GUARD: Strictly disabled in `admin-apk` mode, on native Capacitor,
+ *   and on `/preview*` or `/admin*` routes so owner previews never pollute ad analytics.
  */
 
 let initializedMetaId = null;
 let initializedTikTokId = null;
+
+export function isPixelsBlocked() {
+  if (import.meta.env.VITE_APP_MODE === 'admin-apk') {
+    return true;
+  }
+  try {
+    if (Capacitor.isNativePlatform()) {
+      return true;
+    }
+  } catch {
+    // Non-native environment
+  }
+  if (typeof window !== 'undefined') {
+    const pathname = window.location.pathname || '';
+    const hash = window.location.hash || '';
+    if (
+      pathname.startsWith('/preview') ||
+      pathname.startsWith('/admin') ||
+      hash.startsWith('#/preview') ||
+      hash.startsWith('#/admin')
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
 
 function sanitizePixelId(raw) {
   const cleaned = String(raw || '').trim();
@@ -90,6 +120,7 @@ function injectTikTokPixel(pixelId) {
 }
 
 export function initPixels({ metaPixelId, tiktokPixelId } = {}) {
+  if (isPixelsBlocked()) return;
   const validMeta = sanitizePixelId(metaPixelId);
   const validTikTok = sanitizePixelId(tiktokPixelId);
 
@@ -102,7 +133,7 @@ export function initPixels({ metaPixelId, tiktokPixelId } = {}) {
 }
 
 export function trackPageView() {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || isPixelsBlocked()) return;
   if (initializedMetaId && typeof window.fbq === 'function') {
     window.fbq('track', 'PageView');
   }
@@ -112,7 +143,7 @@ export function trackPageView() {
 }
 
 export function trackViewContent(product) {
-  if (typeof window === 'undefined' || !product) return;
+  if (typeof window === 'undefined' || !product || isPixelsBlocked()) return;
   const value = Number(product.price) || 0;
 
   if (initializedMetaId && typeof window.fbq === 'function') {
@@ -137,7 +168,7 @@ export function trackViewContent(product) {
 }
 
 export function trackPurchase(order) {
-  if (typeof window === 'undefined' || !order) return;
+  if (typeof window === 'undefined' || !order || isPixelsBlocked()) return;
   const totalValue = Number(order.pricing?.total ?? order.total) || 0;
   const contentIds = (order.items || []).map((item) => item.id).filter(Boolean);
   const numItems = (order.items || []).reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);

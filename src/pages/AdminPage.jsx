@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   ArrowRight,
   ClipboardList,
+  Eye,
   Loader2,
   Lock,
   LogOut,
@@ -15,6 +16,7 @@ import {
   Truck
 } from 'lucide-react';
 import { auth, isFirebaseConfigured, missingFirebaseEnvVars } from '../lib/firebase';
+import { isAdminApkMode } from '../lib/nativeBridge';
 import BrandLogo from '../components/BrandLogo';
 import AdminOrdersTab from './admin/AdminOrdersTab';
 import AdminProductsTab from './admin/AdminProductsTab';
@@ -219,15 +221,30 @@ export default function AdminPage() {
               </button>
             </form>
 
-            <div className="pt-2 border-t border-[#E8E5DF] text-center">
-              <Link
-                to="/"
-                className="min-h-[44px] px-4 rounded-xl text-xs font-bold text-[#57534E] hover:text-[#B45309] inline-flex items-center gap-1.5"
-              >
-                <ArrowRight className="w-4 h-4" />
-                <span>العودة إلى واجهة المتجر</span>
-              </Link>
-            </div>
+            {!isAdminApkMode() ? (
+              <div className="pt-2 border-t border-[#E8E5DF] text-center">
+                <Link
+                  to="/"
+                  className="min-h-[44px] px-4 rounded-xl text-xs font-bold text-[#57534E] hover:text-[#B45309] inline-flex items-center gap-1.5"
+                >
+                  <ArrowRight className="w-4 h-4" />
+                  <span>العودة إلى واجهة المتجر</span>
+                </Link>
+              </div>
+            ) : (
+              !isFirebaseConfigured && (
+                <div className="pt-2 border-t border-[#E8E5DF] text-center">
+                  <Link
+                    to="/preview"
+                    data-testid="admin-preview-store-btn"
+                    className="min-h-[44px] px-4 rounded-xl bg-[#1C1917] hover:bg-[#272017] text-[#FDE68A] text-xs font-extrabold inline-flex items-center gap-2 transition-colors"
+                  >
+                    <Eye className="w-4 h-4 text-[#F59E0B]" />
+                    <span>معاينة المتجر</span>
+                  </Link>
+                </div>
+              )
+            )}
           </div>
         </div>
       </div>
@@ -236,8 +253,8 @@ export default function AdminPage() {
 
   // Authenticated Mobile-First Admin Shell
   return (
-    <div className="min-h-screen bg-[#F8F7F4] pb-24">
-      <header className="sticky top-0 z-30 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#E8E5DF]">
+    <div className="min-h-screen bg-[#F8F7F4] pb-24 safe-bottom">
+      <header className="sticky top-0 z-30 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#E8E5DF] safe-top">
         <div className="max-w-5xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <BrandLogo size={38} />
@@ -251,10 +268,12 @@ export default function AdminPage() {
 
           <div className="flex items-center gap-2 shrink-0">
             <Link
-              to="/"
-              className="min-h-[44px] px-3 rounded-xl border border-[#E8E5DF] bg-[#F8F7F4] hover:bg-[#EAE6DF] text-xs font-bold text-[#1C1917] inline-flex items-center gap-1.5"
+              to="/preview"
+              data-testid="admin-preview-store-btn"
+              className="min-h-[44px] px-3 sm:px-3.5 rounded-xl bg-[#B45309] hover:bg-[#92400E] text-[#FFFFFF] text-xs font-extrabold inline-flex items-center gap-1.5 shadow-xs transition-colors"
             >
-              <span>المتجر</span>
+              <Eye className="w-4 h-4 shrink-0" />
+              <span>معاينة المتجر</span>
             </Link>
             <button
               type="button"
@@ -279,7 +298,7 @@ export default function AdminPage() {
       {/* Sticky Mobile-First Bottom 4-Tab Navigation Bar */}
       <nav
         aria-label="التنقل في لوحة الإدارة"
-        className="fixed bottom-0 inset-x-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#E8E5DF] shadow-lg"
+        className="fixed bottom-0 inset-x-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#E8E5DF] shadow-lg safe-bottom"
       >
         <div className="max-w-5xl mx-auto grid grid-cols-4 gap-1 px-2 py-1.5">
           {TABS.map(({ id, label, icon: Icon }) => {

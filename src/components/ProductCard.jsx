@@ -1,16 +1,20 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ShoppingBag, Star, Zap } from 'lucide-react';
 import { formatDzd } from '../services/storeService';
 import { useStore } from '../context/StoreContext';
 
 export default function ProductCard({ product }) {
   const { addToCart } = useStore();
+  const location = useLocation();
+  const productPath = location.pathname.startsWith('/preview')
+    ? `/preview/product/${product.id}`
+    : `/product/${product.id}`;
 
   return (
     <article className="group bg-[#FFFFFF] border border-[#E8E5DF] rounded-2xl overflow-hidden flex flex-col hover:shadow-md hover:border-[#B45309]/35 transition-all">
       <Link
-        to={`/product/${product.id}`}
+        to={productPath}
         className="relative block bg-[#EAE6DF] aspect-square overflow-hidden"
       >
         <img
@@ -40,7 +44,7 @@ export default function ProductCard({ product }) {
         </div>
 
         <Link
-          to={`/product/${product.id}`}
+          to={productPath}
           className="text-xs sm:text-sm font-bold text-[#1C1917] hover:text-[#B45309] transition-colors line-clamp-2 leading-snug mb-2.5 min-h-[2.4rem]"
         >
           {product.name}
@@ -60,7 +64,7 @@ export default function ProductCard({ product }) {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
             <Link
-              to={`/product/${product.id}`}
+              to={productPath}
               className="min-h-[44px] px-2.5 rounded-xl bg-[#B45309] hover:bg-[#92400E] text-[#FFFFFF] text-xs font-bold inline-flex items-center justify-center gap-1 transition-colors"
             >
               <Zap className="w-3.5 h-3.5 shrink-0" />
