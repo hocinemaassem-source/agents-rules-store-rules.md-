@@ -33,6 +33,7 @@ import {
   validateAlgerianPhone
 } from '../services/storeService';
 import {
+  ensureLandingPixelsInitialized,
   trackLandingInitiateCheckout,
   trackLandingPageViewAndContent,
   trackLandingPurchaseOnce
@@ -153,12 +154,16 @@ export default function LandingPage() {
       setProductStatus('ready');
       if (found.landingPageEnabled && viewTrackedProductIdRef.current !== found.id) {
         viewTrackedProductIdRef.current = found.id;
-        trackLandingPageViewAndContent(found);
+        trackLandingPageViewAndContent(found, storeSettings);
       }
     } catch {
       setProductStatus('error');
     }
   };
+
+  useEffect(() => {
+    ensureLandingPixelsInitialized(storeSettings);
+  }, [storeSettings?.metaPixelId, storeSettings?.tiktokPixelId]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -279,7 +284,7 @@ export default function LandingPage() {
       // Ignore storage errors in restricted webviews
     }
     initiateCheckoutTrackedRef.current = true;
-    trackLandingInitiateCheckout(product, total || subtotal);
+    trackLandingInitiateCheckout(product, total || subtotal, storeSettings);
   };
 
   const handlePhoneChange = (e) => {
@@ -355,7 +360,7 @@ export default function LandingPage() {
         total
       });
 
-      trackLandingPurchaseOnce(created);
+      trackLandingPurchaseOnce(created, storeSettings);
       setCooldownMs(getCooldownRemainingMs());
       setConfirmedOrder(created);
       showToast(`تم تسجيل طلبك بنجاح! رقم الطلبية: ${created.orderId}`, 'success');

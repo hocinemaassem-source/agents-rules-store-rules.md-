@@ -121,7 +121,8 @@ function injectTikTokPixel(pixelId) {
 
 export function initPixels({ metaPixelId, tiktokPixelId } = {}) {
   if (isPixelsBlocked()) return;
-  const validMeta = sanitizePixelId(metaPixelId);
+  const rawMeta = sanitizePixelId(metaPixelId);
+  const validMeta = rawMeta === LEGACY_META_PIXEL_ID ? DEFAULT_META_PIXEL_ID : rawMeta;
   const validTikTok = sanitizePixelId(tiktokPixelId);
 
   if (validMeta) {
@@ -198,6 +199,10 @@ export function trackPurchase(order) {
 // LANDING PAGE (/p/:productId) DEDUPLICATED PIXEL HELPERS
 // ======================================================
 
+export const DEFAULT_META_PIXEL_ID = '1686111499961023';
+export const DEFAULT_TIKTOK_PIXEL_ID = 'DCOQ6N3C77UD7OPE901G';
+const LEGACY_META_PIXEL_ID = '1148554933417711';
+
 const firedPurchaseIds = new Set();
 
 function safeSessionGet(key) {
@@ -218,8 +223,35 @@ function safeSessionSet(key, val) {
   }
 }
 
-export function trackLandingPageViewAndContent(product) {
+export function ensureLandingPixelsInitialized({ metaPixelId, tiktokPixelId } = {}) {
+  if (typeof window === 'undefined' || isPixelsBlocked()) return;
+
+  const candidateMeta = sanitizePixelId(metaPixelId);
+  const resolvedMeta =
+    candidateMeta && candidateMeta !== LEGACY_META_PIXEL_ID
+      ? candidateMeta
+      : DEFAULT_META_PIXEL_ID;
+
+  const candidateTikTok = sanitizePixelId(tiktokPixelId);
+  const resolvedTikTok = candidateTikTok || DEFAULT_TIKTOK_PIXEL_ID;
+
+  try {
+    injectMetaPixel(resolvedMeta);
+  } catch {
+    // Safe guard if Meta Pixel script is blocked
+  }
+
+  try {
+    injectTikTokPixel(resolvedTikTok);
+  } catch {
+    // Safe guard if TikTok Pixel script is blocked
+  }
+}
+
+export function trackLandingPageViewAndContent(product, pixelSettings = {}) {
   if (typeof window === 'undefined' || !product || isPixelsBlocked()) return;
+  ensureLandingPixelsInitialized(pixelSettings);
+
   const value = Number(product.price) || 0;
   const contentId = String(product.id || '');
   const contentName = String(product.landingMarketingTitle || product.name || '');
@@ -260,8 +292,10 @@ export function trackLandingPageViewAndContent(product) {
   }
 }
 
-export function trackLandingInitiateCheckout(product, currentValue) {
+export function trackLandingInitiateCheckout(product, currentValue, pixelSettings = {}) {
   if (typeof window === 'undefined' || !product || isPixelsBlocked()) return;
+  ensureLandingPixelsInitialized(pixelSettings);
+
   const value = Number(currentValue ?? product.price) || 0;
   const contentId = String(product.id || '');
   const contentName = String(product.landingMarketingTitle || product.name || '');
@@ -296,8 +330,9 @@ export function trackLandingInitiateCheckout(product, currentValue) {
   }
 }
 
-export function trackLandingPurchaseOnce(order) {
+export function trackLandingPurchaseOnce(order, pixelSettings = {}) {
   if (typeof window === 'undefined' || !order || isPixelsBlocked()) return false;
+  ensureLandingPixelsInitialized(pixelSettings);
 
   const orderId = String(order.orderId || order.id || '').trim();
   const storageKey = orderId ? `maassem_lp_purchase_${orderId}` : '';
@@ -331,7 +366,7 @@ export function trackLandingPurchaseOnce(order) {
 
   try {
     if (window.ttq && typeof window.ttq.track === 'function') {
-      window.ttq.track('Purchase', {
+      window.ttq.track('CompletePayment', {
         value: totalValue,
         currency: 'DZD',
         content_ids: contentIds,
