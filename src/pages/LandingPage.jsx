@@ -37,7 +37,10 @@ import {
   trackLandingPurchaseOnce
 } from '../lib/pixels';
 import { useStore } from '../context/StoreContext';
-import { handleProductImageError } from '../utils/fallbackImage';
+import {
+  handleProductImageError,
+  optimizeCloudinaryUrl
+} from '../utils/fallbackImage';
 
 function getEmbedVideoInfo(rawUrl) {
   const url = String(rawUrl || '').trim();
@@ -103,11 +106,13 @@ export default function LandingPage() {
   const viewTrackedProductIdRef = useRef('');
   const initiateCheckoutTrackedRef = useRef(false);
 
-  // FAQ Accordion State
+  // FAQ Accordion & Deferred Video State
   const [openFaqId, setOpenFaqId] = useState(null);
+  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
 
   const loadProduct = async () => {
     setProductStatus('loading');
+    setIsVideoPlaying(false);
     try {
       const found = await getProductById(productId);
       if (!found) {
@@ -350,15 +355,27 @@ export default function LandingPage() {
     }
   };
 
-  // Loading state
+  // Instant RTL Skeleton Loader while single Firestore product doc is fetched
   if (productStatus === 'loading') {
     return (
-      <div className="min-h-screen bg-[#F8F9FA] flex items-center justify-center p-4">
-        <div className="w-full max-w-lg space-y-4 animate-pulse">
-          <div className="aspect-square rounded-2xl bg-[#E5E7EB]" />
-          <div className="h-6 bg-[#E5E7EB] rounded-lg w-3/4" />
-          <div className="h-8 bg-[#E5E7EB] rounded-lg w-1/2" />
-          <div className="h-64 bg-[#FFFFFF] border border-[#E5E7EB] rounded-2xl" />
+      <div dir="rtl" className="min-h-screen bg-[#F8F9FA] px-3 sm:px-4 pt-3 sm:pt-5 pb-12">
+        <div className="w-full max-w-lg mx-auto space-y-4 animate-pulse">
+          <div className="aspect-square rounded-3xl bg-[#E5E7EB]" />
+          <div className="bg-[#FFFFFF] border border-[#E5E7EB] rounded-2xl p-4 space-y-3">
+            <div className="h-5 bg-[#E5E7EB] rounded-lg w-2/5" />
+            <div className="h-6 bg-[#E5E7EB] rounded-lg w-5/6" />
+            <div className="h-8 bg-[#E5E7EB] rounded-lg w-1/2" />
+          </div>
+          <div className="bg-[#FFFFFF] border border-[#E5E7EB] rounded-3xl p-4 space-y-3">
+            <div className="h-5 bg-[#E5E7EB] rounded-lg w-1/2 mx-auto" />
+            <div className="h-11 bg-[#F3F4F6] rounded-xl w-full" />
+            <div className="h-11 bg-[#F3F4F6] rounded-xl w-full" />
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="h-11 bg-[#F3F4F6] rounded-xl" />
+              <div className="h-11 bg-[#F3F4F6] rounded-xl" />
+            </div>
+            <div className="h-14 bg-[#2563EB]/20 rounded-2xl w-full" />
+          </div>
         </div>
       </div>
     );
@@ -545,9 +562,11 @@ export default function LandingPage() {
                   className="w-full shrink-0 snap-center aspect-square flex items-center justify-center p-5 sm:p-7"
                 >
                   <img
-                    src={imgUrl}
+                    src={optimizeCloudinaryUrl(imgUrl, 'f_auto,q_auto,w_800')}
                     alt={`${product.name} - ${idx + 1}`}
                     loading={idx === 0 ? 'eager' : 'lazy'}
+                    decoding={idx === 0 ? 'sync' : 'async'}
+                    fetchPriority={idx === 0 ? 'high' : undefined}
                     onError={(e) => handleProductImageError(e, product)}
                     className="w-full h-full object-contain"
                   />
@@ -593,9 +612,10 @@ export default function LandingPage() {
                   }`}
                 >
                   <img
-                    src={imgUrl}
+                    src={optimizeCloudinaryUrl(imgUrl, 'f_auto,q_auto,w_200')}
                     alt={`${product.shortName} ${idx + 1}`}
                     loading="lazy"
+                    decoding="async"
                     onError={(e) => handleProductImageError(e, product)}
                     className="w-full h-full object-contain rounded-lg"
                   />
@@ -606,15 +626,35 @@ export default function LandingPage() {
 
           {videoInfo && (
             <div className="rounded-2xl overflow-hidden bg-[#111827] border border-[#E5E7EB]">
-              {videoInfo.type === 'video' ? (
+              {videoInfo.type === 'link' ? (
+                <a
+                  href={videoInfo.src}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[52px] px-4 py-3 flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold text-[#FFFFFF] hover:bg-white/10 transition-colors"
+                >
+                  <PlayCircle className="w-5 h-5 text-[#F59E0B]" />
+                  <span>شاهد فيديو توضيحي للمنتج</span>
+                </a>
+              ) : !isVideoPlaying ? (
+                <button
+                  type="button"
+                  onClick={() => setIsVideoPlaying(true)}
+                  className="w-full min-h-[56px] px-4 py-3.5 flex items-center justify-center gap-2.5 text-xs sm:text-sm font-extrabold text-[#FFFFFF] hover:bg-white/10 transition-colors"
+                >
+                  <PlayCircle className="w-6 h-6 text-[#F59E0B] shrink-0" />
+                  <span>شاهد فيديو المنتج — اضغط للتشغيل</span>
+                </button>
+              ) : videoInfo.type === 'video' ? (
                 <video
                   src={videoInfo.src}
                   controls
+                  autoPlay
                   playsInline
-                  preload="metadata"
+                  preload="none"
                   className="w-full max-h-[380px] object-contain bg-[#111827]"
                 />
-              ) : videoInfo.type === 'iframe' ? (
+              ) : (
                 <div className="aspect-video w-full">
                   <iframe
                     src={videoInfo.src}
@@ -625,16 +665,6 @@ export default function LandingPage() {
                     className="w-full h-full border-0"
                   />
                 </div>
-              ) : (
-                <a
-                  href={videoInfo.src}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="min-h-[48px] px-4 py-3 flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold text-[#FFFFFF] hover:bg-white/10 transition-colors"
-                >
-                  <PlayCircle className="w-5 h-5 text-[#F59E0B]" />
-                  <span>شاهد فيديو توضيحي للمنتج</span>
-                </a>
               )}
             </div>
           )}

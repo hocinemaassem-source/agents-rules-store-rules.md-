@@ -12,15 +12,7 @@ import {
 import { onAuthStateChanged } from 'firebase/auth';
 import { Eye, Loader2 } from 'lucide-react';
 import { StoreProvider, useStore } from './context/StoreContext';
-import AnnouncementBar from './components/AnnouncementBar';
-import Header from './components/Header';
-import Footer from './components/Footer';
-import CartDrawer from './components/CartDrawer';
-import CartCheckoutModal from './components/CartCheckoutModal';
-import DemoOrdersModal from './components/DemoOrdersModal';
 import ToastContainer from './components/ToastContainer';
-import HomePage from './pages/HomePage';
-import ProductDetailPage from './pages/ProductDetailPage';
 import { trackPageView } from './lib/pixels';
 import { auth, isFirebaseConfigured } from './lib/firebase';
 import {
@@ -30,6 +22,14 @@ import {
   syncStatusBarForRoute
 } from './lib/nativeBridge';
 
+const AnnouncementBar = lazy(() => import('./components/AnnouncementBar'));
+const Header = lazy(() => import('./components/Header'));
+const Footer = lazy(() => import('./components/Footer'));
+const CartDrawer = lazy(() => import('./components/CartDrawer'));
+const CartCheckoutModal = lazy(() => import('./components/CartCheckoutModal'));
+const DemoOrdersModal = lazy(() => import('./components/DemoOrdersModal'));
+const HomePage = lazy(() => import('./pages/HomePage'));
+const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
 const LandingPage = lazy(() => import('./pages/LandingPage'));
 
@@ -146,15 +146,33 @@ function AppShell() {
       className="min-h-screen flex flex-col text-[#111827] overflow-x-hidden"
     >
       {isPreviewRoute && <PreviewBanner />}
-      {showStoreChrome && <AnnouncementBar />}
-      {showStoreChrome && <Header />}
+      {showStoreChrome && (
+        <Suspense fallback={null}>
+          <AnnouncementBar />
+          <Header />
+        </Suspense>
+      )}
 
       <main className="flex-1">
         <Suspense
           fallback={
-            <div className="py-16 text-center text-sm font-bold text-[#57534E]">
-              جاري التحميل...
-            </div>
+            isLandingRoute ? (
+              <div dir="rtl" className="min-h-screen bg-[#F8F9FA] px-3 sm:px-4 pt-4">
+                <div className="max-w-lg mx-auto space-y-4 animate-pulse">
+                  <div className="aspect-square rounded-3xl bg-[#E5E7EB]" />
+                  <div className="bg-[#FFFFFF] border border-[#E5E7EB] rounded-2xl p-4 space-y-3">
+                    <div className="h-4 bg-[#E5E7EB] rounded w-1/3" />
+                    <div className="h-6 bg-[#E5E7EB] rounded w-5/6" />
+                    <div className="h-7 bg-[#E5E7EB] rounded w-1/2" />
+                  </div>
+                  <div className="h-64 bg-[#FFFFFF] border border-[#E5E7EB] rounded-3xl" />
+                </div>
+              </div>
+            ) : (
+              <div className="py-16 text-center text-sm font-bold text-[#57534E]">
+                جاري التحميل...
+              </div>
+            )
           }
         >
           <Routes>
@@ -192,10 +210,14 @@ function AppShell() {
         </Suspense>
       </main>
 
-      {showStoreChrome && <Footer />}
-      {showStoreChrome && <CartDrawer />}
-      {showStoreChrome && <CartCheckoutModal />}
-      {showStoreChrome && <DemoOrdersModal />}
+      {showStoreChrome && (
+        <Suspense fallback={null}>
+          <Footer />
+          <CartDrawer />
+          <CartCheckoutModal />
+          <DemoOrdersModal />
+        </Suspense>
+      )}
       <ToastContainer />
     </div>
   );

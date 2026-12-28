@@ -13,6 +13,20 @@ export function resolveAssetUrl(url) {
   return `${base.endsWith('/') ? base : `${base}/`}${clean}`;
 }
 
+export function optimizeCloudinaryUrl(url, transform = 'f_auto,q_auto,w_800') {
+  const resolved = resolveAssetUrl(url);
+  if (!resolved || !resolved.includes('/upload/')) return resolved;
+
+  const [prefix, rest] = resolved.split('/upload/');
+  if (!rest) return resolved;
+
+  const firstSegment = rest.split('/')[0] || '';
+  const hasTransforms = /(^|,)(f_|q_|w_|h_|c_|dpr_|ar_)/.test(firstSegment);
+  if (hasTransforms) return resolved;
+
+  return `${prefix}/upload/${transform}/${rest}`;
+}
+
 function escapeXml(str) {
   return String(str || '')
     .replace(/&/g, '&amp;')
