@@ -6,7 +6,16 @@ const CART_STORAGE_KEY = 'maassem_store_cart_v1';
 
 const StoreContext = createContext(null);
 
+function isLandingPathname() {
+  try {
+    return typeof window !== 'undefined' && window.location.pathname.startsWith('/p/');
+  } catch {
+    return false;
+  }
+}
+
 function loadInitialCart() {
+  if (isLandingPathname()) return [];
   try {
     const raw = window.localStorage.getItem(CART_STORAGE_KEY);
     if (!raw) return [];
@@ -38,10 +47,18 @@ export function StoreProvider({ children }) {
   }, []);
 
   useEffect(() => {
+    if (isLandingPathname()) {
+      const timer = window.setTimeout(() => {
+        refreshStoreSettings();
+      }, 0);
+      return () => window.clearTimeout(timer);
+    }
     refreshStoreSettings();
+    return undefined;
   }, [refreshStoreSettings]);
 
   useEffect(() => {
+    if (isLandingPathname()) return;
     try {
       window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
     } catch {

@@ -13,6 +13,7 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { Eye, Loader2 } from 'lucide-react';
 import { StoreProvider, useStore } from './context/StoreContext';
 import ToastContainer from './components/ToastContainer';
+import LandingPage from './pages/LandingPage';
 import { trackPageView } from './lib/pixels';
 import { auth, isFirebaseConfigured } from './lib/firebase';
 import {
@@ -31,7 +32,6 @@ const DemoOrdersModal = lazy(() => import('./components/DemoOrdersModal'));
 const HomePage = lazy(() => import('./pages/HomePage'));
 const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
-const LandingPage = lazy(() => import('./pages/LandingPage'));
 
 function PreviewBanner() {
   return (

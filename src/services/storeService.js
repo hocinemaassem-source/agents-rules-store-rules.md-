@@ -33,6 +33,7 @@ import { resolveAssetUrl } from '../utils/fallbackImage';
 const ORDERS_STORAGE_KEY = 'maassem_store_orders_v1';
 const COOLDOWN_STORAGE_KEY = 'maassem_store_last_order_ts_v1';
 const LOCAL_SETTINGS_STORAGE_KEY = 'maassem_store_settings_local_v1';
+const WILAYAS_CACHE_KEY = 'maassem_store_wilayas_cache_v1';
 const COOLDOWN_DURATION_MS = 3 * 60 * 1000; // 3 minutes anti-duplicate cooldown
 
 export const ALGERIAN_PHONE_REGEX = /^(05|06|07)[0-9]{8}$/;
@@ -549,12 +550,37 @@ export async function getProductById(productId) {
   return found ? normalizeProduct(found, found.id) : null;
 }
 
+function normalizeDefaultWilayas() {
+  // Wilayas 59–69 are customizable tariffs editable from Admin in Phase 2.
+  return wilayasData
+    .filter((w) => w.active)
+    .map((w) => ({
+      ...w,
+      isCustomizablePhase2Tariff: Number(w.code) >= 59
+    }));
+}
+
+export function getCachedWilayas() {
+  const cachedRaw = safeGetStorage(WILAYAS_CACHE_KEY);
+  if (cachedRaw) {
+    try {
+      const parsed = JSON.parse(cachedRaw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed;
+      }
+    } catch {
+      // Ignore corrupt cache and fall back to bundled 69 wilayas
+    }
+  }
+  return normalizeDefaultWilayas();
+}
+
 export async function getWilayas() {
   if (isFirebaseConfigured && db) {
     try {
       const snap = await getDocs(collection(db, 'shipping_rates'));
       if (!snap.empty) {
-        return snap.docs
+        const fresh = snap.docs
           .map((d) => {
             const w = d.data();
             const code = String(w.code || d.id).padStart(2, '0');
@@ -569,20 +595,15 @@ export async function getWilayas() {
           })
           .filter((w) => w.active)
           .sort((a, b) => Number(a.code) - Number(b.code));
+        safeSetStorage(WILAYAS_CACHE_KEY, JSON.stringify(fresh));
+        return fresh;
       }
     } catch {
-      // Graceful fallback to local 69 wilayas JSON
+      // Graceful fallback to cached / local 69 wilayas JSON
     }
   }
 
-  await delay(60);
-  // Wilayas 59–69 are customizable tariffs editable from Admin in Phase 2.
-  return wilayasData
-    .filter((w) => w.active)
-    .map((w) => ({
-      ...w,
-      isCustomizablePhase2Tariff: Number(w.code) >= 59
-    }));
+  return getCachedWilayas();
 }
 
 export async function getLocalOrders() {

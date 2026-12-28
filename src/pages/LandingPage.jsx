@@ -26,6 +26,7 @@ import {
   buildGeneralWhatsAppUrl,
   createOrder,
   formatDzd,
+  getCachedWilayas,
   getCooldownRemainingMs,
   getProductById,
   getWilayas,
@@ -78,8 +79,9 @@ export default function LandingPage() {
   const [product, setProduct] = useState(null);
   const [productStatus, setProductStatus] = useState('loading'); // loading | ready | not_found | error
 
-  const [wilayas, setWilayas] = useState([]);
-  const [wilayasStatus, setWilayasStatus] = useState('loading');
+  // 0ms instant 69-wilaya shipping rates from localStorage SWR cache (refreshed in parallel below)
+  const [wilayas, setWilayas] = useState(() => getCachedWilayas());
+  const [wilayasStatus, setWilayasStatus] = useState('ready');
 
   // Gallery & Selection State
   const galleryRef = useRef(null);
@@ -110,11 +112,34 @@ export default function LandingPage() {
   const [openFaqId, setOpenFaqId] = useState(null);
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
 
+  const loadWilayas = async () => {
+    try {
+      const list = await getWilayas();
+      if (Array.isArray(list) && list.length > 0) {
+        setWilayas(list);
+      }
+      setWilayasStatus('ready');
+    } catch {
+      if (wilayas.length === 0) {
+        setWilayasStatus('error');
+      }
+    }
+  };
+
   const loadProduct = async () => {
     setProductStatus('loading');
     setIsVideoPlaying(false);
     try {
-      const found = await getProductById(productId);
+      const [found, freshWilayas] = await Promise.all([
+        getProductById(productId),
+        getWilayas().catch(() => null)
+      ]);
+
+      if (Array.isArray(freshWilayas) && freshWilayas.length > 0) {
+        setWilayas(freshWilayas);
+        setWilayasStatus('ready');
+      }
+
       if (!found) {
         setProductStatus('not_found');
         return;
@@ -135,21 +160,9 @@ export default function LandingPage() {
     }
   };
 
-  const loadWilayas = async () => {
-    setWilayasStatus('loading');
-    try {
-      const list = await getWilayas();
-      setWilayas(list);
-      setWilayasStatus('ready');
-    } catch {
-      setWilayasStatus('error');
-    }
-  };
-
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
     loadProduct();
-    loadWilayas();
   }, [productId]);
 
   useEffect(() => {
