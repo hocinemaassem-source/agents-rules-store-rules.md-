@@ -31,6 +31,7 @@ import {
 } from './lib/nativeBridge';
 
 const AdminPage = lazy(() => import('./pages/AdminPage'));
+const LandingPage = lazy(() => import('./pages/LandingPage'));
 
 function PreviewBanner() {
   return (
@@ -98,6 +99,7 @@ function AppShell() {
   const apkMode = isAdminApkMode();
   const isAdminRoute = location.pathname.startsWith('/admin');
   const isPreviewRoute = location.pathname.startsWith('/preview');
+  const isLandingRoute = location.pathname.startsWith('/p/');
 
   useEffect(() => {
     pathnameRef.current = location.pathname;
@@ -117,12 +119,12 @@ function AppShell() {
   }, [navigate, showToast]);
 
   useEffect(() => {
-    if (!isAdminRoute && !isPreviewRoute) {
+    if (!isAdminRoute && !isPreviewRoute && !isLandingRoute) {
       trackPageView();
     }
-  }, [location.pathname, isAdminRoute, isPreviewRoute]);
+  }, [location.pathname, isAdminRoute, isPreviewRoute, isLandingRoute]);
 
-  const showStoreChrome = !isAdminRoute;
+  const showStoreChrome = !isAdminRoute && !isLandingRoute;
 
   const themeStyle = {
     '--ms-primary': storeSettings.primaryColor || '#D97706',
@@ -165,6 +167,7 @@ function AppShell() {
               </>
             )}
 
+            <Route path="/p/:productId" element={<LandingPage />} />
             <Route path="/admin" element={<AdminPage />} />
 
             <Route

@@ -32,6 +32,7 @@ import {
 } from '../../services/cloudinaryService';
 import { useStore } from '../../context/StoreContext';
 import { handleProductImageError } from '../../utils/fallbackImage';
+import ProductLandingSettingsSection from './ProductLandingSettingsSection';
 
 const CATEGORIES = ['ساعات', 'إلكترونيات', 'إكسسوارات', 'أدوات منزلية'];
 
@@ -48,7 +49,14 @@ const EMPTY_FORM = {
   colorsText: '',
   sizesText: '',
   images: [],
-  active: true
+  active: true,
+  landingPageEnabled: false,
+  landingShowWhatsapp: false,
+  landingMarketingTitle: '',
+  landingVideoUrl: '',
+  landingBundles: [],
+  landingReviews: [],
+  landingFaq: []
 };
 
 export default function AdminProductsTab() {
@@ -133,8 +141,21 @@ export default function AdminProductsTab() {
       description: prod.description || '',
       colorsText: (prod.variants?.colors || []).join('، '),
       sizesText: (prod.variants?.sizes || []).join('، '),
-      images: prod.images?.length ? [...prod.images] : prod.image ? [prod.image] : [],
-      active: prod.active !== false
+      images: prod?.images?.length ? [...prod.images] : prod?.image ? [prod.image] : [],
+      active: prod?.active !== false,
+      landingPageEnabled: Boolean(prod?.landingPageEnabled),
+      landingShowWhatsapp: Boolean(prod?.landingShowWhatsapp),
+      landingMarketingTitle: prod?.landingMarketingTitle || '',
+      landingVideoUrl: prod?.landingVideoUrl || '',
+      landingBundles: Array.isArray(prod?.landingBundles)
+        ? prod.landingBundles.map((b) => ({ ...b }))
+        : [],
+      landingReviews: Array.isArray(prod?.landingReviews)
+        ? prod.landingReviews.map((r) => ({ ...r }))
+        : [],
+      landingFaq: Array.isArray(prod?.landingFaq)
+        ? prod.landingFaq.map((f) => ({ ...f }))
+        : []
     });
     setManualImageUrl('');
     setUploadState({ active: false, label: '', percent: 0, error: '' });
@@ -231,7 +252,14 @@ export default function AdminProductsTab() {
         variants: {
           colors: splitVariants(form.colorsText),
           sizes: splitVariants(form.sizesText)
-        }
+        },
+        landingPageEnabled: Boolean(form.landingPageEnabled),
+        landingShowWhatsapp: Boolean(form.landingShowWhatsapp),
+        landingMarketingTitle: form.landingMarketingTitle || '',
+        landingVideoUrl: form.landingVideoUrl || '',
+        landingBundles: Array.isArray(form.landingBundles) ? form.landingBundles : [],
+        landingReviews: Array.isArray(form.landingReviews) ? form.landingReviews : [],
+        landingFaq: Array.isArray(form.landingFaq) ? form.landingFaq : []
       });
 
       setProducts((prev) => {
@@ -706,6 +734,12 @@ export default function AdminProductsTab() {
                   <span>عرض المنتج للزبائن في المتجر (نشط)</span>
                 </label>
               </div>
+
+              <ProductLandingSettingsSection
+                form={form}
+                setForm={setForm}
+                showToast={showToast}
+              />
 
               <button
                 type="submit"

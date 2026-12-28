@@ -273,58 +273,106 @@ function normalizeTimestamp(ts) {
   return new Date().toISOString();
 }
 
+function normalizeLandingBundles(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((item) => item && typeof item === 'object')
+    .map((item, idx) => ({
+      id: String(item.id || `bundle-${idx + 1}`),
+      label: String(item.label || '').trim(),
+      quantity: Math.max(1, Number(item.quantity) || 1),
+      price: Math.max(0, Number(item.price) || 0),
+      freeShipping: Boolean(item.freeShipping),
+      badge: String(item.badge || '').trim()
+    }))
+    .filter((item) => item.label.length > 0 || item.price > 0);
+}
+
+function normalizeLandingReviews(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((item) => item && typeof item === 'object')
+    .map((item, idx) => ({
+      id: String(item.id || `review-${idx + 1}`),
+      name: String(item.name || '').trim(),
+      rating: Math.min(5, Math.max(1, Number(item.rating) || 5)),
+      comment: String(item.comment || '').trim()
+    }))
+    .filter((item) => item.name.length > 0 || item.comment.length > 0);
+}
+
+function normalizeLandingFaq(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((item) => item && typeof item === 'object')
+    .map((item, idx) => ({
+      id: String(item.id || `faq-${idx + 1}`),
+      question: String(item.question || '').trim(),
+      answer: String(item.answer || '').trim()
+    }))
+    .filter((item) => item.question.length > 0 || item.answer.length > 0);
+}
+
 function normalizeProduct(raw, docId) {
+  const safe = raw && typeof raw === 'object' ? raw : {};
   const rawImages =
-    Array.isArray(raw.images) && raw.images.length > 0
-      ? raw.images.filter(Boolean)
-      : raw.image
-        ? [raw.image]
+    Array.isArray(safe.images) && safe.images.length > 0
+      ? safe.images.filter(Boolean)
+      : safe.image
+        ? [safe.image]
         : ['/products/watch-ultra.svg'];
 
   const images = rawImages.map((u) => resolveAssetUrl(u));
 
-  const price = Number(raw.price) || 0;
-  const oldPrice = Number(raw.oldPrice) || 0;
+  const price = Number(safe.price) || 0;
+  const oldPrice = Number(safe.oldPrice) || 0;
   const computedDiscount =
     oldPrice > price ? Math.round(((oldPrice - price) / oldPrice) * 100) : 0;
 
-  const stock = Math.max(0, Number(raw.stock ?? (raw.inStock === false ? 0 : 10)));
-  const inStock = raw.inStock !== undefined ? Boolean(raw.inStock) : stock > 0;
-  const specs = Array.isArray(raw.specs)
-    ? raw.specs
-    : Array.isArray(raw.features)
-      ? raw.features
+  const stock = Math.max(0, Number(safe.stock ?? (safe.inStock === false ? 0 : 10)));
+  const inStock = safe.inStock !== undefined ? Boolean(safe.inStock) : stock > 0;
+  const specs = Array.isArray(safe.specs)
+    ? safe.specs
+    : Array.isArray(safe.features)
+      ? safe.features
       : [];
 
   return {
-    ...raw,
-    id: docId || raw.id,
-    name: raw.name || '',
-    shortName: raw.shortName || raw.name || '',
-    category: raw.category || 'إكسسوارات',
+    ...safe,
+    id: docId || safe.id,
+    name: safe.name || '',
+    shortName: safe.shortName || safe.name || '',
+    category: safe.category || 'إكسسوارات',
     price,
     oldPrice,
     discountPercent:
-      raw.discountPercent !== undefined ? Number(raw.discountPercent) : computedDiscount,
-    rating: Number(raw.rating) || 4.8,
-    reviewsCount: Number(raw.reviewsCount) || 24,
+      safe.discountPercent !== undefined ? Number(safe.discountPercent) : computedDiscount,
+    rating: Number(safe.rating) || 4.8,
+    reviewsCount: Number(safe.reviewsCount) || 24,
     stock,
     inStock,
     availabilityLabel:
-      raw.availabilityLabel || (inStock ? '' : 'نفدت الدفعة — قريباً'),
-    seedBatch: raw.seedBatch || '',
-    isTrending: Boolean(raw.isTrending),
-    manuallyEdited: Boolean(raw.manuallyEdited),
-    active: raw.active !== false,
+      safe.availabilityLabel || (inStock ? '' : 'نفدت الدفعة — قريباً'),
+    seedBatch: safe.seedBatch || '',
+    isTrending: Boolean(safe.isTrending),
+    manuallyEdited: Boolean(safe.manuallyEdited),
+    active: safe.active !== false,
     image: images[0],
     images,
     variants: {
-      colors: Array.isArray(raw.variants?.colors) ? raw.variants.colors : [],
-      sizes: Array.isArray(raw.variants?.sizes) ? raw.variants.sizes : []
+      colors: Array.isArray(safe.variants?.colors) ? safe.variants.colors : [],
+      sizes: Array.isArray(safe.variants?.sizes) ? safe.variants.sizes : []
     },
-    description: raw.description || '',
+    description: safe.description || '',
     specs,
-    features: Array.isArray(raw.features) ? raw.features : specs
+    features: Array.isArray(safe.features) ? safe.features : specs,
+    landingPageEnabled: Boolean(safe.landingPageEnabled),
+    landingShowWhatsapp: Boolean(safe.landingShowWhatsapp),
+    landingMarketingTitle: String(safe.landingMarketingTitle || '').trim(),
+    landingVideoUrl: String(safe.landingVideoUrl || '').trim(),
+    landingBundles: normalizeLandingBundles(safe.landingBundles),
+    landingReviews: normalizeLandingReviews(safe.landingReviews),
+    landingFaq: normalizeLandingFaq(safe.landingFaq)
   };
 }
 
@@ -346,6 +394,7 @@ function normalizeOrder(raw, docId) {
     orderId: raw.orderId || docId || generateOrderId(),
     createdAt: normalizeTimestamp(raw.createdAt),
     status,
+    source: raw.source || '',
     customerName,
     phone,
     wilayaCode,
@@ -582,6 +631,7 @@ export async function createOrder(orderPayload) {
   const firestoreDocPayload = {
     orderId,
     status: 'جديد',
+    ...(orderPayload.source ? { source: String(orderPayload.source).trim() } : {}),
     customerName: orderPayload.fullName.trim(),
     phone: cleanedPhone,
     wilayaCode: String(orderPayload.wilayaCode),
@@ -657,6 +707,29 @@ export async function saveProductAdmin(productInput) {
   const stock = Math.max(0, Number(productInput.stock) || 0);
   const inStock = stock > 0;
 
+  const landingFields = {};
+  if (productInput.landingPageEnabled !== undefined) {
+    landingFields.landingPageEnabled = Boolean(productInput.landingPageEnabled);
+  }
+  if (productInput.landingShowWhatsapp !== undefined) {
+    landingFields.landingShowWhatsapp = Boolean(productInput.landingShowWhatsapp);
+  }
+  if (productInput.landingMarketingTitle !== undefined) {
+    landingFields.landingMarketingTitle = String(productInput.landingMarketingTitle || '').trim();
+  }
+  if (productInput.landingVideoUrl !== undefined) {
+    landingFields.landingVideoUrl = String(productInput.landingVideoUrl || '').trim();
+  }
+  if (productInput.landingBundles !== undefined) {
+    landingFields.landingBundles = normalizeLandingBundles(productInput.landingBundles);
+  }
+  if (productInput.landingReviews !== undefined) {
+    landingFields.landingReviews = normalizeLandingReviews(productInput.landingReviews);
+  }
+  if (productInput.landingFaq !== undefined) {
+    landingFields.landingFaq = normalizeLandingFaq(productInput.landingFaq);
+  }
+
   const payload = {
     id,
     name: String(productInput.name || '').trim(),
@@ -680,6 +753,7 @@ export async function saveProductAdmin(productInput) {
     },
     description: String(productInput.description || '').trim(),
     features: Array.isArray(productInput.features) ? productInput.features : [],
+    ...landingFields,
     manuallyEdited: true,
     updatedAt: serverTimestamp()
   };

@@ -193,3 +193,155 @@ export function trackPurchase(order) {
     });
   }
 }
+
+// ======================================================
+// LANDING PAGE (/p/:productId) DEDUPLICATED PIXEL HELPERS
+// ======================================================
+
+const firedPurchaseIds = new Set();
+
+function safeSessionGet(key) {
+  try {
+    if (typeof window === 'undefined' || !window.sessionStorage) return null;
+    return window.sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeSessionSet(key, val) {
+  try {
+    if (typeof window === 'undefined' || !window.sessionStorage) return;
+    window.sessionStorage.setItem(key, val);
+  } catch {
+    // Ignore storage quota or private browsing errors
+  }
+}
+
+export function trackLandingPageViewAndContent(product) {
+  if (typeof window === 'undefined' || !product || isPixelsBlocked()) return;
+  const value = Number(product.price) || 0;
+  const contentId = String(product.id || '');
+  const contentName = String(product.landingMarketingTitle || product.name || '');
+
+  try {
+    if (typeof window.fbq === 'function') {
+      window.fbq('track', 'PageView');
+      window.fbq('track', 'ViewContent', {
+        content_ids: contentId ? [contentId] : [],
+        content_name: contentName,
+        content_type: 'product',
+        value,
+        currency: 'DZD'
+      });
+    }
+  } catch {
+    // Safe guard if Meta Pixel script is blocked
+  }
+
+  try {
+    if (window.ttq) {
+      if (typeof window.ttq.page === 'function') {
+        window.ttq.page();
+      }
+      if (typeof window.ttq.track === 'function') {
+        window.ttq.track('ViewContent', {
+          content_ids: contentId ? [contentId] : [],
+          content_id: contentId,
+          content_name: contentName,
+          content_type: 'product',
+          value,
+          currency: 'DZD'
+        });
+      }
+    }
+  } catch {
+    // Safe guard if TikTok Pixel script is blocked
+  }
+}
+
+export function trackLandingInitiateCheckout(product, currentValue) {
+  if (typeof window === 'undefined' || !product || isPixelsBlocked()) return;
+  const value = Number(currentValue ?? product.price) || 0;
+  const contentId = String(product.id || '');
+  const contentName = String(product.landingMarketingTitle || product.name || '');
+
+  try {
+    if (typeof window.fbq === 'function') {
+      window.fbq('track', 'InitiateCheckout', {
+        content_ids: contentId ? [contentId] : [],
+        content_name: contentName,
+        content_type: 'product',
+        value,
+        currency: 'DZD'
+      });
+    }
+  } catch {
+    // Safe guard if Meta Pixel script is blocked
+  }
+
+  try {
+    if (window.ttq && typeof window.ttq.track === 'function') {
+      window.ttq.track('InitiateCheckout', {
+        content_ids: contentId ? [contentId] : [],
+        content_id: contentId,
+        content_name: contentName,
+        content_type: 'product',
+        value,
+        currency: 'DZD'
+      });
+    }
+  } catch {
+    // Safe guard if TikTok Pixel script is blocked
+  }
+}
+
+export function trackLandingPurchaseOnce(order) {
+  if (typeof window === 'undefined' || !order || isPixelsBlocked()) return false;
+
+  const orderId = String(order.orderId || order.id || '').trim();
+  const storageKey = orderId ? `maassem_lp_purchase_${orderId}` : '';
+
+  if (orderId && (firedPurchaseIds.has(orderId) || safeSessionGet(storageKey) === '1')) {
+    return false;
+  }
+
+  const totalValue = Number(order.pricing?.total ?? order.total) || 0;
+  const contentIds = (order.items || []).map((item) => item.id).filter(Boolean);
+  const numItems = (order.items || []).reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
+
+  if (orderId) {
+    firedPurchaseIds.add(orderId);
+    safeSessionSet(storageKey, '1');
+  }
+
+  try {
+    if (typeof window.fbq === 'function') {
+      window.fbq('track', 'Purchase', {
+        value: totalValue,
+        currency: 'DZD',
+        content_ids: contentIds,
+        content_type: 'product',
+        num_items: numItems
+      });
+    }
+  } catch {
+    // Safe guard if Meta Pixel script is blocked
+  }
+
+  try {
+    if (window.ttq && typeof window.ttq.track === 'function') {
+      window.ttq.track('Purchase', {
+        value: totalValue,
+        currency: 'DZD',
+        content_ids: contentIds,
+        content_type: 'product',
+        quantity: numItems
+      });
+    }
+  } catch {
+    // Safe guard if TikTok Pixel script is blocked
+  }
+
+  return true;
+}
