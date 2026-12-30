@@ -2,12 +2,28 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg-canvas: #F8F9FA;
+  --bg-surface: #FFFFFF;
+  --border-subtle: #E5E7EB;
+  --text-primary: #111827;
+  --text-secondary: #4B5563;
+  --accent-gold: #D97706;
+  --accent-gold-hover: #B45309;
+}
+
 @layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
   html,
   body {
     font-family: 'Cairo', system-ui, -apple-system, sans-serif;
-    background-color: #F8F9FA;
-    color: #111827;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
     overflow-x: hidden;
     scroll-behavior: smooth;
   }
@@ -28,6 +44,12 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+.ltr-isolate {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -38,10 +60,19 @@
 }
 
 .ms-primary-btn {
-  background-color: var(--ms-primary, #D97706);
+  background-color: var(--ms-primary, var(--accent-gold));
   color: var(--ms-primary-text, #FFFFFF);
 }
 
 .ms-primary-btn:hover {
-  background-color: #B45309;
+  background-color: var(--accent-gold-hover);
+}
+
+.lp-cta-btn {
+  background-color: var(--accent-gold);
+  color: #FFFFFF;
+}
+
+.lp-cta-btn:hover:not(:disabled) {
+  background-color: var(--accent-gold-hover);
 }

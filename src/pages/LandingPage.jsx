@@ -376,23 +376,30 @@ export default function LandingPage() {
   // Instant RTL Skeleton Loader while single Firestore product doc is fetched
   if (productStatus === 'loading') {
     return (
-      <div dir="rtl" className="min-h-screen bg-[#F8F9FA] px-3 sm:px-4 pt-3 sm:pt-5 pb-12">
+      <div
+        dir="rtl"
+        lang="ar"
+        className="min-h-screen bg-[var(--bg-canvas)] px-3 sm:px-4 pt-3 sm:pt-5 pb-12 overflow-x-hidden"
+      >
         <div className="w-full max-w-lg mx-auto space-y-4 animate-pulse">
-          <div className="aspect-square rounded-3xl bg-[#E5E7EB]" />
-          <div className="bg-[#FFFFFF] border border-[#E5E7EB] rounded-2xl p-4 space-y-3">
+          <div
+            style={{ aspectRatio: '1 / 1' }}
+            className="w-full rounded-2xl bg-[#E5E7EB]"
+          />
+          <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-4 space-y-3">
             <div className="h-5 bg-[#E5E7EB] rounded-lg w-2/5" />
             <div className="h-6 bg-[#E5E7EB] rounded-lg w-5/6" />
             <div className="h-8 bg-[#E5E7EB] rounded-lg w-1/2" />
           </div>
-          <div className="bg-[#FFFFFF] border border-[#E5E7EB] rounded-3xl p-4 space-y-3">
+          <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-4 space-y-3">
             <div className="h-5 bg-[#E5E7EB] rounded-lg w-1/2 mx-auto" />
-            <div className="h-11 bg-[#F3F4F6] rounded-xl w-full" />
-            <div className="h-11 bg-[#F3F4F6] rounded-xl w-full" />
+            <div className="h-12 bg-[#F3F4F6] rounded-xl w-full" />
+            <div className="h-12 bg-[#F3F4F6] rounded-xl w-full" />
             <div className="grid grid-cols-2 gap-2.5">
-              <div className="h-11 bg-[#F3F4F6] rounded-xl" />
-              <div className="h-11 bg-[#F3F4F6] rounded-xl" />
+              <div className="h-12 bg-[#F3F4F6] rounded-xl" />
+              <div className="h-12 bg-[#F3F4F6] rounded-xl" />
             </div>
-            <div className="h-14 bg-[#2563EB]/20 rounded-2xl w-full" />
+            <div className="h-14 bg-[#D97706]/25 rounded-2xl w-full" />
           </div>
         </div>
       </div>
@@ -402,17 +409,23 @@ export default function LandingPage() {
   // Error state
   if (productStatus === 'error') {
     return (
-      <div className="min-h-screen bg-[#F8F9FA] flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-[#FFFFFF] border border-[#E5E7EB] rounded-2xl p-6 text-center space-y-4">
+      <div
+        dir="rtl"
+        lang="ar"
+        className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center p-4 overflow-x-hidden"
+      >
+        <div className="w-full max-w-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-6 text-center space-y-4">
           <AlertCircle className="w-10 h-10 text-red-600 mx-auto" />
-          <h1 className="text-lg font-black text-[#111827]">تعذر تحميل العرض حالياً</h1>
-          <p className="text-xs sm:text-sm text-[#6B7280]">
+          <h1 className="text-lg font-extrabold text-[var(--text-primary)]">
+            تعذر تحميل العرض حالياً
+          </h1>
+          <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
             يرجى التحقق من اتصال الإنترنت والمحاولة مجدداً.
           </p>
           <button
             type="button"
             onClick={loadProduct}
-            className="min-h-[44px] px-5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-[#FFFFFF] text-sm font-extrabold inline-flex items-center gap-2"
+            className="lp-cta-btn min-h-[48px] px-6 rounded-xl text-sm font-extrabold inline-flex items-center justify-center gap-2 transition-colors"
           >
             <RefreshCw className="w-4 h-4" />
             <span>إعادة المحاولة</span>
@@ -425,16 +438,22 @@ export default function LandingPage() {
   // Not found state
   if (productStatus === 'not_found' || !product) {
     return (
-      <div className="min-h-screen bg-[#F8F9FA] flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-[#FFFFFF] border border-[#E5E7EB] rounded-2xl p-6 text-center space-y-4">
-          <Package className="w-10 h-10 text-[#6B7280] mx-auto" />
-          <h1 className="text-xl font-black text-[#111827]">عذراً، هذا المنتج غير موجود</h1>
-          <p className="text-xs sm:text-sm text-[#6B7280] leading-relaxed">
+      <div
+        dir="rtl"
+        lang="ar"
+        className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center p-4 overflow-x-hidden"
+      >
+        <div className="w-full max-w-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-6 text-center space-y-4">
+          <Package className="w-10 h-10 text-[var(--text-secondary)] mx-auto" />
+          <h1 className="text-xl font-extrabold text-[var(--text-primary)]">
+            عذراً، هذا المنتج غير موجود
+          </h1>
+          <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
             ربما انتهى هذا العرض أو تم تعديل الرابط. يمكنك تصفح باقي العروض المتوفرة في متجر معصم.
           </p>
           <Link
             to="/"
-            className="min-h-[44px] px-6 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-[#FFFFFF] text-sm font-extrabold inline-flex items-center justify-center"
+            className="lp-cta-btn min-h-[48px] px-6 rounded-xl text-sm font-extrabold inline-flex items-center justify-center transition-colors"
           >
             العودة إلى المتجر
           </Link>
@@ -458,88 +477,101 @@ export default function LandingPage() {
     return (
       <div
         dir="rtl"
-        className="min-h-screen bg-[#F8F9FA] py-8 px-3 sm:px-4 flex items-start justify-center"
+        lang="ar"
+        className="min-h-screen bg-[var(--bg-canvas)] py-6 sm:py-10 px-3 sm:px-4 flex items-start justify-center overflow-x-hidden safe-bottom"
       >
         <div
           data-testid="landing-thank-you"
-          className="w-full max-w-lg bg-[#FFFFFF] border border-[#E5E7EB] rounded-3xl p-5 sm:p-7 shadow-sm space-y-6"
+          className="w-full max-w-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-5 sm:p-6 space-y-5"
         >
           <div className="text-center space-y-3">
             <div className="w-16 h-16 rounded-full bg-emerald-50 border border-emerald-200 text-[#059669] flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-9 h-9" />
             </div>
-            <h1 className="text-xl sm:text-2xl font-black text-[#111827]">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--text-primary)]">
               شكراً لك! تم تسجيل طلبك بنجاح
             </h1>
-            <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
-              سيتصل بك فريق <strong className="text-[#111827]">متجر معصم (MAASSEM STORE)</strong>{' '}
+            <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+              سيتصل بك فريق{' '}
+              <strong className="text-[var(--text-primary)]">متجر معصم (MAASSEM STORE)</strong>{' '}
               هاتفياً في أقرب وقت لتأكيد طلبيتك وشحنها إلى ولايتك. يرجى إبقاء هاتفك متاحاً.
             </p>
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-50 border border-blue-200 text-sm font-black text-[#1D4ED8]">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FFFBEB] border border-[#D97706]/40 text-sm font-extrabold text-[#B45309]">
               <span>رقم الطلبية:</span>
-              <span dir="ltr" data-testid="landing-order-id">
+              <span dir="ltr" className="ltr-isolate font-extrabold" data-testid="landing-order-id">
                 {confirmedOrder.orderId}
               </span>
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#F8F9FA] border border-[#E5E7EB] space-y-2.5 text-xs sm:text-sm">
+          <div className="p-4 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] space-y-2.5 text-xs sm:text-sm">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[#6B7280]">الاسم الكامل</span>
-              <span className="font-bold text-[#111827]">{confirmedOrder.customer.fullName}</span>
+              <span className="text-[var(--text-secondary)]">الاسم الكامل</span>
+              <span className="font-bold text-[var(--text-primary)] text-end">
+                {confirmedOrder.customer.fullName}
+              </span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[#6B7280]">رقم الهاتف</span>
-              <span className="font-bold text-[#111827]" dir="ltr">
+              <span className="text-[var(--text-secondary)]">رقم الهاتف</span>
+              <span dir="ltr" className="ltr-isolate font-bold text-[var(--text-primary)]">
                 {confirmedOrder.customer.phone}
               </span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[#6B7280]">الولاية والبلدية</span>
-              <span className="font-bold text-[#111827] text-left">
-                {confirmedOrder.customer.wilayaCode} - {confirmedOrder.customer.wilayaName} (
-                {confirmedOrder.customer.commune})
+              <span className="text-[var(--text-secondary)]">الولاية والبلدية</span>
+              <span className="font-bold text-[var(--text-primary)] text-end">
+                <span dir="ltr" className="ltr-isolate">
+                  {confirmedOrder.customer.wilayaCode}
+                </span>{' '}
+                - {confirmedOrder.customer.wilayaName} ({confirmedOrder.customer.commune})
               </span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[#6B7280]">طريقة التوصيل</span>
-              <span className="font-bold text-[#111827]">{deliveryLabel}</span>
+              <span className="text-[var(--text-secondary)]">طريقة التوصيل</span>
+              <span className="font-bold text-[var(--text-primary)]">{deliveryLabel}</span>
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#FFFFFF] border border-[#E5E7EB] space-y-2.5 text-xs sm:text-sm">
+          <div className="p-4 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-2.5 text-xs sm:text-sm">
             {confirmedOrder.items.map((it, idx) => (
               <div key={`${it.id}-${idx}`} className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="font-bold text-[#111827]">{it.name}</div>
-                  <div className="text-[11px] text-[#6B7280]">
+                <div className="min-w-0 text-start">
+                  <div className="font-bold text-[var(--text-primary)]">{it.name}</div>
+                  <div className="text-[11px] text-[var(--text-secondary)]">
                     {[it.color, it.size, `الكمية: ${it.quantity}`].filter(Boolean).join(' • ')}
                   </div>
                 </div>
-                <span className="font-extrabold text-[#111827] shrink-0">
+                <span
+                  dir="ltr"
+                  className="ltr-isolate font-extrabold text-[var(--text-primary)] shrink-0"
+                >
                   {formatDzd(confirmedOrder.pricing.subtotal)}
                 </span>
               </div>
             ))}
 
-            <div className="pt-2.5 border-t border-[#E5E7EB] space-y-1.5">
-              <div className="flex justify-between text-[#6B7280]">
+            <div className="pt-2.5 border-t border-[var(--border-subtle)] space-y-1.5">
+              <div className="flex items-center justify-between text-[var(--text-secondary)]">
                 <span>سعر التوصيل</span>
-                <span className="font-bold text-[#111827]">
-                  {confirmedOrder.pricing.deliveryPrice === 0
-                    ? 'مجاني'
-                    : formatDzd(confirmedOrder.pricing.deliveryPrice)}
-                </span>
+                {confirmedOrder.pricing.deliveryPrice === 0 ? (
+                  <span className="font-bold text-[#059669]">مجاني</span>
+                ) : (
+                  <span dir="ltr" className="ltr-isolate font-bold text-[var(--text-primary)]">
+                    {formatDzd(confirmedOrder.pricing.deliveryPrice)}
+                  </span>
+                )}
               </div>
-              <div className="flex justify-between items-baseline text-base font-black pt-1">
-                <span className="text-[#111827]">المجموع النهائي عند الاستلام</span>
-                <span className="text-[#2563EB]">{formatDzd(confirmedOrder.pricing.total)}</span>
+              <div className="flex items-center justify-between items-baseline text-base font-extrabold pt-1">
+                <span className="text-[var(--text-primary)]">المجموع النهائي عند الاستلام</span>
+                <span dir="ltr" className="ltr-isolate text-[var(--accent-gold)]">
+                  {formatDzd(confirmedOrder.pricing.total)}
+                </span>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center justify-center gap-2 text-xs text-[#6B7280] font-semibold">
-            <ShieldCheck className="w-4 h-4 text-[#059669]" />
+          <div className="flex items-center justify-center gap-2 text-xs text-[var(--text-secondary)] font-semibold pt-1">
+            <ShieldCheck className="w-4 h-4 text-[#059669] shrink-0" />
             <span>الدفع نقداً عند الاستلام بعد معاينة المنتج</span>
           </div>
         </div>
@@ -558,17 +590,21 @@ export default function LandingPage() {
       : product.features || [];
   const reviews = Array.isArray(product.landingReviews) ? product.landingReviews : [];
   const faqList = Array.isArray(product.landingFaq) ? product.landingFaq : [];
-  const showStickyCta = !isFormVisible;
+  const showStickyCta = !isFormVisible && !confirmedOrder;
   const cooldownSeconds = Math.ceil(cooldownMs / 1000);
   const cooldownMins = Math.floor(cooldownSeconds / 60);
   const cooldownSecs = cooldownSeconds % 60;
 
   return (
-    <div dir="rtl" className="min-h-screen bg-[#F8F9FA] text-[#111827] pb-28">
-      <div className="max-w-lg mx-auto px-3 sm:px-4 pt-3 sm:pt-5 space-y-5">
-        {/* (a) High-res Swipeable Product Image Gallery + Optional Video */}
-        <section className="space-y-3">
-          <div className="relative rounded-3xl bg-[#F3F4F6] border border-[#E5E7EB] overflow-hidden">
+    <div
+      dir="rtl"
+      lang="ar"
+      className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] overflow-x-hidden pb-32"
+    >
+      <div className="w-full max-w-lg mx-auto px-3 sm:px-4 pt-3 sm:pt-4 space-y-4">
+        {/* (a) High-res Swipeable Product Image Gallery + Optional Deferred Video */}
+        <section className="space-y-2.5">
+          <div className="relative rounded-2xl bg-[#F3F4F6] border border-[var(--border-subtle)] overflow-hidden">
             <div
               ref={galleryRef}
               onScroll={handleGalleryScroll}
@@ -577,7 +613,8 @@ export default function LandingPage() {
               {galleryImages.map((imgUrl, idx) => (
                 <div
                   key={`${imgUrl}-${idx}`}
-                  className="w-full shrink-0 snap-center aspect-square flex items-center justify-center p-5 sm:p-7"
+                  style={{ aspectRatio: '1 / 1' }}
+                  className="w-full shrink-0 snap-center flex items-center justify-center p-4 sm:p-6"
                 >
                   <img
                     src={optimizeCloudinaryUrl(imgUrl, 'f_auto,q_auto,w_800')}
@@ -593,13 +630,16 @@ export default function LandingPage() {
             </div>
 
             {product.discountPercent > 0 && (
-              <span className="absolute top-3.5 right-3.5 px-3 py-1 rounded-xl bg-[#D97706] text-[#FFFFFF] text-xs font-extrabold shadow-sm">
-                تخفيض -{product.discountPercent}%
+              <span className="absolute top-3 start-3 px-2.5 py-1 rounded-lg bg-[var(--accent-gold)] text-[#FFFFFF] text-xs font-extrabold">
+                تخفيض{' '}
+                <span dir="ltr" className="ltr-isolate">
+                  -{product.discountPercent}%
+                </span>
               </span>
             )}
 
             {galleryImages.length > 1 && (
-              <div className="absolute bottom-3 left-0 right-0 flex items-center justify-center gap-1.5">
+              <div className="absolute bottom-3 inset-x-0 flex items-center justify-center gap-1.5">
                 {galleryImages.map((_, idx) => (
                   <button
                     key={idx}
@@ -607,7 +647,9 @@ export default function LandingPage() {
                     onClick={() => scrollToSlide(idx)}
                     aria-label={`الصورة ${idx + 1}`}
                     className={`h-2 rounded-full transition-all ${
-                      activeSlide === idx ? 'w-6 bg-[#2563EB]' : 'w-2 bg-[#111827]/30'
+                      activeSlide === idx
+                        ? 'w-6 bg-[var(--accent-gold)]'
+                        : 'w-2 bg-[#111827]/25'
                     }`}
                   />
                 ))}
@@ -623,10 +665,10 @@ export default function LandingPage() {
                   type="button"
                   onClick={() => scrollToSlide(idx)}
                   aria-label={`عرض صورة ${idx + 1}`}
-                  className={`w-16 h-16 shrink-0 rounded-xl bg-[#F3F4F6] p-1 border-2 transition-all ${
+                  className={`w-16 h-16 min-w-[64px] min-h-[64px] shrink-0 rounded-xl bg-[#F3F4F6] p-1 border-2 transition-all ${
                     activeSlide === idx
-                      ? 'border-[#2563EB] ring-2 ring-[#2563EB]/20'
-                      : 'border-[#E5E7EB] opacity-80'
+                      ? 'border-[var(--accent-gold)]'
+                      : 'border-[var(--border-subtle)] opacity-75 hover:opacity-100'
                   }`}
                 >
                   <img
@@ -643,7 +685,7 @@ export default function LandingPage() {
           )}
 
           {videoInfo && (
-            <div className="rounded-2xl overflow-hidden bg-[#111827] border border-[#E5E7EB]">
+            <div className="rounded-2xl overflow-hidden bg-[#111827] border border-[var(--border-subtle)]">
               {videoInfo.type === 'link' ? (
                 <a
                   href={videoInfo.src}
@@ -651,7 +693,7 @@ export default function LandingPage() {
                   rel="noopener noreferrer"
                   className="min-h-[52px] px-4 py-3 flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold text-[#FFFFFF] hover:bg-white/10 transition-colors"
                 >
-                  <PlayCircle className="w-5 h-5 text-[#F59E0B]" />
+                  <PlayCircle className="w-5 h-5 text-[var(--accent-gold)] shrink-0" />
                   <span>شاهد فيديو توضيحي للمنتج</span>
                 </a>
               ) : !isVideoPlaying ? (
@@ -660,7 +702,7 @@ export default function LandingPage() {
                   onClick={() => setIsVideoPlaying(true)}
                   className="w-full min-h-[56px] px-4 py-3.5 flex items-center justify-center gap-2.5 text-xs sm:text-sm font-extrabold text-[#FFFFFF] hover:bg-white/10 transition-colors"
                 >
-                  <PlayCircle className="w-6 h-6 text-[#F59E0B] shrink-0" />
+                  <PlayCircle className="w-6 h-6 text-[var(--accent-gold)] shrink-0" />
                   <span>شاهد فيديو المنتج — اضغط للتشغيل</span>
                 </button>
               ) : videoInfo.type === 'video' ? (
@@ -689,37 +731,47 @@ export default function LandingPage() {
         </section>
 
         {/* (b) Marketing Title + Price + Strikethrough Old Price + Discount Badge */}
-        <section className="bg-[#FFFFFF] border border-[#E5E7EB] rounded-2xl p-4 sm:p-5 space-y-3">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-100 text-[#1D4ED8] text-[11px] font-extrabold">
-            <Sparkles className="w-3.5 h-3.5" />
+        <section className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-4 sm:p-5 space-y-3 text-start">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FFFBEB] border border-[#D97706]/35 text-[#B45309] text-[11px] font-extrabold">
+            <Sparkles className="w-3.5 h-3.5 shrink-0" />
             <span>عرض حصري — الدفع عند الاستلام</span>
           </div>
 
-          <h1 className="text-xl sm:text-2xl font-black text-[#111827] leading-snug">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--text-primary)] leading-snug">
             {product.landingMarketingTitle || product.name}
           </h1>
 
-          <div className="flex flex-wrap items-baseline gap-2.5">
-            <span className="text-2xl sm:text-3xl font-black text-[#111827]">
+          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+            <span
+              dir="ltr"
+              className="ltr-isolate text-2xl sm:text-3xl font-extrabold text-[var(--text-primary)]"
+            >
               {formatDzd(subtotal)}
             </span>
             {product.oldPrice > product.price && (!activeBundle || activeBundle.id === 'single') && (
-              <span className="text-sm sm:text-base text-[#6B7280] line-through">
+              <span
+                dir="ltr"
+                className="ltr-isolate text-sm sm:text-base text-[var(--text-secondary)] line-through"
+              >
                 {formatDzd(product.oldPrice)}
               </span>
             )}
             {product.discountPercent > 0 && (
-              <span className="px-2.5 py-0.5 rounded-lg bg-[#D97706] text-[#FFFFFF] text-xs font-extrabold">
-                وفّر {product.discountPercent}%
+              <span className="px-2.5 py-0.5 rounded-lg bg-[var(--accent-gold)] text-[#FFFFFF] text-xs font-extrabold">
+                وفّر{' '}
+                <span dir="ltr" className="ltr-isolate">
+                  {product.discountPercent}%
+                </span>
               </span>
             )}
           </div>
 
-          {/* (c) Variant Selectors (Color / Size) */}
+          {/* (c) Variant Selectors (Color / Size) — 48px+ touch targets */}
           {product.variants?.colors?.length > 0 && (
-            <div className="pt-2 space-y-2">
-              <div className="text-xs font-extrabold text-[#111827]">
-                اختر اللون: <span className="text-[#2563EB]">{selectedColor}</span>
+            <div className="pt-2 space-y-2 border-t border-[var(--border-subtle)]">
+              <div className="text-xs font-bold text-[var(--text-primary)]">
+                اختر اللون:{' '}
+                <span className="font-extrabold text-[var(--accent-gold)]">{selectedColor}</span>
               </div>
               <div className="flex flex-wrap gap-2">
                 {product.variants.colors.map((color) => {
@@ -729,10 +781,10 @@ export default function LandingPage() {
                       key={color}
                       type="button"
                       onClick={() => setSelectedColor(color)}
-                      className={`min-h-[44px] px-4 rounded-xl text-xs sm:text-sm font-bold border transition-colors ${
+                      className={`min-h-[48px] px-4 rounded-xl text-xs sm:text-sm font-bold border transition-colors ${
                         active
-                          ? 'bg-[#2563EB] text-[#FFFFFF] border-[#2563EB] shadow-sm'
-                          : 'bg-[#F8F9FA] text-[#111827] border-[#E5E7EB] hover:border-[#2563EB]'
+                          ? 'bg-[#FFFBEB] text-[#B45309] border-[var(--accent-gold)] ring-1 ring-[var(--accent-gold)]'
+                          : 'bg-[var(--bg-canvas)] text-[var(--text-primary)] border-[var(--border-subtle)] hover:border-[var(--accent-gold)]'
                       }`}
                     >
                       {color}
@@ -744,9 +796,10 @@ export default function LandingPage() {
           )}
 
           {product.variants?.sizes?.length > 0 && (
-            <div className="pt-2 space-y-2">
-              <div className="text-xs font-extrabold text-[#111827]">
-                اختر المقاس / الإصدار: <span className="text-[#2563EB]">{selectedSize}</span>
+            <div className="pt-2 space-y-2 border-t border-[var(--border-subtle)]">
+              <div className="text-xs font-bold text-[var(--text-primary)]">
+                اختر المقاس / الإصدار:{' '}
+                <span className="font-extrabold text-[var(--accent-gold)]">{selectedSize}</span>
               </div>
               <div className="flex flex-wrap gap-2">
                 {product.variants.sizes.map((size) => {
@@ -756,10 +809,10 @@ export default function LandingPage() {
                       key={size}
                       type="button"
                       onClick={() => setSelectedSize(size)}
-                      className={`min-h-[44px] px-4 rounded-xl text-xs sm:text-sm font-bold border transition-colors ${
+                      className={`min-h-[48px] px-4 rounded-xl text-xs sm:text-sm font-bold border transition-colors ${
                         active
-                          ? 'bg-[#2563EB] text-[#FFFFFF] border-[#2563EB] shadow-sm'
-                          : 'bg-[#F8F9FA] text-[#111827] border-[#E5E7EB] hover:border-[#2563EB]'
+                          ? 'bg-[#FFFBEB] text-[#B45309] border-[var(--accent-gold)] ring-1 ring-[var(--accent-gold)]'
+                          : 'bg-[var(--bg-canvas)] text-[var(--text-primary)] border-[var(--border-subtle)] hover:border-[var(--accent-gold)]'
                       }`}
                     >
                       {size}
@@ -771,49 +824,70 @@ export default function LandingPage() {
           )}
         </section>
 
-        {/* (d) Quantity Bundles Selector (landingBundles) */}
+        {/* (d) Quantity Bundles Selector — Stacked 64px+ tap-friendly cards */}
         {bundleOptions.length > 0 && (
-          <section className="bg-[#FFFFFF] border border-[#E5E7EB] rounded-2xl p-4 sm:p-5 space-y-3">
-            <h2 className="text-sm sm:text-base font-black text-[#111827]">
+          <section className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-4 sm:p-5 space-y-3 text-start">
+            <h2 className="text-sm sm:text-base font-extrabold text-[var(--text-primary)]">
               اختر العرض المناسب لك (وفّر أكثر)
             </h2>
             <div className="space-y-2.5">
               {bundleOptions.map((bundle) => {
                 const selected = activeBundle?.id === bundle.id;
+                const regularBundlePrice = (Number(product.price) || 0) * bundle.quantity;
+                const savings =
+                  bundle.id !== 'single' && regularBundlePrice > bundle.price
+                    ? regularBundlePrice - bundle.price
+                    : 0;
+
                 return (
                   <button
                     key={bundle.id}
                     type="button"
                     onClick={() => setSelectedBundleId(bundle.id)}
-                    className={`w-full min-h-[60px] p-3.5 rounded-2xl border-2 text-right transition-all flex items-center justify-between gap-3 ${
+                    className={`w-full min-h-[64px] p-3.5 rounded-xl border text-start transition-colors flex items-center justify-between gap-3 ${
                       selected
-                        ? 'border-[#2563EB] bg-blue-50/60 shadow-sm'
-                        : 'border-[#E5E7EB] bg-[#F8F9FA] hover:border-[#2563EB]/50'
+                        ? 'border-[var(--accent-gold)] bg-[#FFFBEB] ring-1 ring-[var(--accent-gold)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-gold)]/60'
                     }`}
                   >
                     <div className="flex items-start gap-2.5 min-w-0">
                       <span
                         className={`mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
-                          selected ? 'border-[#2563EB] bg-[#2563EB]' : 'border-[#9CA3AF] bg-white'
+                          selected
+                            ? 'border-[var(--accent-gold)] bg-[var(--accent-gold)]'
+                            : 'border-[#9CA3AF] bg-[#FFFFFF]'
                         }`}
                       >
-                        {selected && <Check className="w-3 h-3 text-white" />}
+                        {selected && <Check className="w-3 h-3 text-[#FFFFFF]" />}
                       </span>
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-xs sm:text-sm font-extrabold text-[#111827]">
+                          <span className="text-xs sm:text-sm font-extrabold text-[var(--text-primary)]">
                             {bundle.label}
                           </span>
                           {bundle.badge && (
-                            <span className="px-2 py-0.5 rounded-md bg-[#D97706] text-[#FFFFFF] text-[10px] font-extrabold">
+                            <span className="px-2 py-0.5 rounded-md bg-[var(--accent-gold)] text-[#FFFFFF] text-[10px] font-extrabold">
                               {bundle.badge}
                             </span>
                           )}
                         </div>
-                        <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold text-[#6B7280]">
-                          <span>الكمية: {bundle.quantity}</span>
+                        <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-[var(--text-secondary)]">
+                          <span>
+                            الكمية:{' '}
+                            <span dir="ltr" className="ltr-isolate">
+                              {bundle.quantity}
+                            </span>
+                          </span>
+                          {savings > 0 && (
+                            <span className="px-2 py-0.5 rounded-md bg-[#FFFBEB] border border-[#D97706]/35 text-[#B45309]">
+                              توفير{' '}
+                              <span dir="ltr" className="ltr-isolate">
+                                {formatDzd(savings)}
+                              </span>
+                            </span>
+                          )}
                           {bundle.freeShipping && (
-                            <span className="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700">
+                            <span className="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[#059669]">
                               توصيل مجاني
                             </span>
                           )}
@@ -821,7 +895,10 @@ export default function LandingPage() {
                       </div>
                     </div>
 
-                    <div className="text-sm sm:text-base font-black text-[#111827] shrink-0">
+                    <div
+                      dir="ltr"
+                      className="ltr-isolate text-sm sm:text-base font-extrabold text-[var(--text-primary)] shrink-0"
+                    >
                       {formatDzd(bundle.price)}
                     </div>
                   </button>
@@ -835,13 +912,13 @@ export default function LandingPage() {
         <section
           ref={orderFormRef}
           id="landing-order-form"
-          className="bg-[#FFFFFF] border-2 border-[#2563EB]/25 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4 scroll-mt-4"
+          className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-4 sm:p-5 space-y-4 scroll-mt-4 text-start"
         >
-          <div className="text-center space-y-1 pb-3 border-b border-[#E5E7EB]">
-            <h2 className="text-base sm:text-lg font-black text-[#111827]">
+          <div className="text-center space-y-1 pb-3 border-b border-[var(--border-subtle)]">
+            <h2 className="text-base sm:text-lg font-extrabold text-[var(--text-primary)]">
               اطلب الآن — الدفع عند الاستلام
             </h2>
-            <p className="text-xs text-[#6B7280]">
+            <p className="text-xs text-[var(--text-secondary)]">
               املأ معلوماتك في أقل من 30 ثانية وسنتصل بك لتأكيد الطلب
             </p>
           </div>
@@ -851,10 +928,10 @@ export default function LandingPage() {
               role="status"
               className="p-3 rounded-xl bg-[#FFFBEB] border border-[#D97706]/40 flex items-start gap-2 text-xs text-[#92400E]"
             >
-              <Clock className="w-4 h-4 shrink-0 mt-0.5 text-[#D97706]" />
+              <Clock className="w-4 h-4 shrink-0 mt-0.5 text-[var(--accent-gold)]" />
               <div>
                 حماية ضد تكرار الطلب: يمكنك إرسال طلب جديد بعد{' '}
-                <strong dir="ltr">
+                <strong dir="ltr" className="ltr-isolate">
                   {cooldownMins}:{String(cooldownSecs).padStart(2, '0')}
                 </strong>
                 .
@@ -873,8 +950,8 @@ export default function LandingPage() {
           )}
 
           {wilayasStatus === 'loading' ? (
-            <div className="py-8 flex items-center justify-center gap-2 text-xs sm:text-sm text-[#6B7280]">
-              <Loader2 className="w-5 h-5 animate-spin text-[#2563EB]" />
+            <div className="py-8 flex items-center justify-center gap-2 text-xs sm:text-sm text-[var(--text-secondary)]">
+              <Loader2 className="w-5 h-5 animate-spin text-[var(--accent-gold)]" />
               <span>جاري تحميل قائمة الـ 69 ولاية...</span>
             </div>
           ) : wilayasStatus === 'error' ? (
@@ -883,7 +960,7 @@ export default function LandingPage() {
               <button
                 type="button"
                 onClick={loadWilayas}
-                className="min-h-[44px] px-4 rounded-xl bg-[#2563EB] text-white text-xs font-extrabold inline-flex items-center gap-1.5"
+                className="lp-cta-btn min-h-[48px] px-4 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5"
               >
                 <RefreshCw className="w-4 h-4" />
                 <span>إعادة المحاولة</span>
@@ -895,12 +972,12 @@ export default function LandingPage() {
               <div>
                 <label
                   htmlFor="lp-fullname"
-                  className="block text-xs font-extrabold text-[#111827] mb-1"
+                  className="block text-xs font-bold text-[var(--text-primary)] mb-1.5"
                 >
                   الاسم الكامل <span className="text-red-600">*</span>
                 </label>
                 <div className="relative">
-                  <User className="w-4 h-4 text-[#6B7280] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <User className="w-4 h-4 text-[var(--text-secondary)] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     id="lp-fullname"
                     type="text"
@@ -917,10 +994,10 @@ export default function LandingPage() {
                       }
                     }}
                     placeholder="اكتب اسمك ولقبك"
-                    className={`w-full min-h-[46px] pr-10 pl-3 rounded-xl border text-sm bg-[#F8F9FA] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/25 ${
+                    className={`w-full min-h-[48px] ps-10 pe-3 rounded-xl border text-sm text-start bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/70 focus:bg-[var(--bg-surface)] focus:outline-none focus:ring-2 focus:ring-[#D97706]/25 ${
                       fieldErrors.fullName
                         ? 'border-red-500'
-                        : 'border-[#E5E7EB] focus:border-[#2563EB]'
+                        : 'border-[var(--border-subtle)] focus:border-[var(--accent-gold)]'
                     }`}
                   />
                 </div>
@@ -933,12 +1010,12 @@ export default function LandingPage() {
               <div>
                 <label
                   htmlFor="lp-phone"
-                  className="block text-xs font-extrabold text-[#111827] mb-1"
+                  className="block text-xs font-bold text-[var(--text-primary)] mb-1.5"
                 >
                   رقم الهاتف <span className="text-red-600">*</span>
                 </label>
                 <div className="relative">
-                  <Phone className="w-4 h-4 text-[#6B7280] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Phone className="w-4 h-4 text-[var(--text-secondary)] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     id="lp-phone"
                     type="tel"
@@ -948,10 +1025,10 @@ export default function LandingPage() {
                     value={phone}
                     onChange={handlePhoneChange}
                     placeholder="05 / 06 / 07 XX XX XX XX"
-                    className={`w-full min-h-[46px] pr-10 pl-3 rounded-xl border text-sm text-right bg-[#F8F9FA] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/25 ${
+                    className={`w-full min-h-[48px] ps-10 pe-3 rounded-xl border text-sm text-end bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/70 focus:bg-[var(--bg-surface)] focus:outline-none focus:ring-2 focus:ring-[#D97706]/25 ${
                       fieldErrors.phone
                         ? 'border-red-500'
-                        : 'border-[#E5E7EB] focus:border-[#2563EB]'
+                        : 'border-[var(--border-subtle)] focus:border-[var(--accent-gold)]'
                     }`}
                   />
                 </div>
@@ -965,17 +1042,17 @@ export default function LandingPage() {
                 <div>
                   <label
                     htmlFor="lp-wilaya"
-                    className="block text-xs font-extrabold text-[#111827] mb-1"
+                    className="block text-xs font-bold text-[var(--text-primary)] mb-1.5"
                   >
                     الولاية (69 ولاية) <span className="text-red-600">*</span>
                   </label>
                   <div className="relative">
-                    <MapPin className="w-4 h-4 text-[#6B7280] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <MapPin className="w-4 h-4 text-[var(--text-secondary)] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <select
                       id="lp-wilaya"
                       value={wilayaCode}
                       onChange={(e) => setWilayaCode(e.target.value)}
-                      className="w-full min-h-[46px] pr-10 pl-3 rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] focus:bg-[#FFFFFF] text-sm font-bold text-[#111827] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/25 focus:border-[#2563EB]"
+                      className="w-full min-h-[48px] ps-10 pe-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] focus:bg-[var(--bg-surface)] text-sm font-bold text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[#D97706]/25 focus:border-[var(--accent-gold)]"
                     >
                       {wilayas.map((w) => (
                         <option key={w.code} value={w.code}>
@@ -989,7 +1066,7 @@ export default function LandingPage() {
                 <div>
                   <label
                     htmlFor="lp-commune"
-                    className="block text-xs font-extrabold text-[#111827] mb-1"
+                    className="block text-xs font-bold text-[var(--text-primary)] mb-1.5"
                   >
                     البلدية <span className="text-red-600">*</span>
                   </label>
@@ -1005,10 +1082,10 @@ export default function LandingPage() {
                       }
                     }}
                     placeholder="اكتب اسم البلدية"
-                    className={`w-full min-h-[46px] px-3 rounded-xl border text-sm bg-[#F8F9FA] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/25 ${
+                    className={`w-full min-h-[48px] px-3 rounded-xl border text-sm text-start bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/70 focus:bg-[var(--bg-surface)] focus:outline-none focus:ring-2 focus:ring-[#D97706]/25 ${
                       fieldErrors.commune
                         ? 'border-red-500'
-                        : 'border-[#E5E7EB] focus:border-[#2563EB]'
+                        : 'border-[var(--border-subtle)] focus:border-[var(--accent-gold)]'
                     }`}
                   />
                   {fieldErrors.commune && (
@@ -1017,100 +1094,128 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              {/* Delivery Type Toggle */}
+              {/* Delivery Type Toggle — 48px+ touch targets */}
               <div>
-                <span className="block text-xs font-extrabold text-[#111827] mb-1.5">
+                <span className="block text-xs font-bold text-[var(--text-primary)] mb-1.5">
                   طريقة التوصيل
                 </span>
                 <div className="grid grid-cols-2 gap-2.5">
                   <button
                     type="button"
                     onClick={() => setDeliveryType('home')}
-                    className={`min-h-[58px] p-3 rounded-xl border-2 text-right transition-all flex flex-col justify-between ${
+                    className={`min-h-[60px] p-3 rounded-xl border text-start transition-colors flex flex-col justify-between ${
                       deliveryType === 'home'
-                        ? 'border-[#2563EB] bg-blue-50/70'
-                        : 'border-[#E5E7EB] bg-[#FFFFFF]'
+                        ? 'border-[var(--accent-gold)] bg-[#FFFBEB] ring-1 ring-[var(--accent-gold)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-gold)]/60'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-xs font-extrabold text-[#111827]">للمنزل</span>
+                      <span className="text-xs font-extrabold text-[var(--text-primary)]">
+                        للمنزل
+                      </span>
                       <Home
-                        className={`w-4 h-4 ${
-                          deliveryType === 'home' ? 'text-[#2563EB]' : 'text-[#6B7280]'
+                        className={`w-4 h-4 shrink-0 ${
+                          deliveryType === 'home'
+                            ? 'text-[var(--accent-gold)]'
+                            : 'text-[var(--text-secondary)]'
                         }`}
                       />
                     </div>
-                    <span className="text-xs font-black text-[#2563EB] mt-1">
-                      {isFreeShipping
-                        ? 'مجاني'
-                        : selectedWilaya
-                          ? formatDzd(selectedWilaya.home_price)
-                          : '—'}
+                    <span className="text-xs font-extrabold mt-1">
+                      {isFreeShipping ? (
+                        <span className="text-[#059669]">مجاني</span>
+                      ) : selectedWilaya ? (
+                        <span dir="ltr" className="ltr-isolate text-[var(--text-primary)]">
+                          {formatDzd(selectedWilaya.home_price)}
+                        </span>
+                      ) : (
+                        '—'
+                      )}
                     </span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setDeliveryType('desk')}
-                    className={`min-h-[58px] p-3 rounded-xl border-2 text-right transition-all flex flex-col justify-between ${
+                    className={`min-h-[60px] p-3 rounded-xl border text-start transition-colors flex flex-col justify-between ${
                       deliveryType === 'desk'
-                        ? 'border-[#2563EB] bg-blue-50/70'
-                        : 'border-[#E5E7EB] bg-[#FFFFFF]'
+                        ? 'border-[var(--accent-gold)] bg-[#FFFBEB] ring-1 ring-[var(--accent-gold)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent-gold)]/60'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-xs font-extrabold text-[#111827]">Stop Desk</span>
+                      <span className="text-xs font-extrabold text-[var(--text-primary)]">
+                        Stop Desk
+                      </span>
                       <Building2
-                        className={`w-4 h-4 ${
-                          deliveryType === 'desk' ? 'text-[#2563EB]' : 'text-[#6B7280]'
+                        className={`w-4 h-4 shrink-0 ${
+                          deliveryType === 'desk'
+                            ? 'text-[var(--accent-gold)]'
+                            : 'text-[var(--text-secondary)]'
                         }`}
                       />
                     </div>
-                    <span className="text-xs font-black text-[#2563EB] mt-1">
-                      {isFreeShipping
-                        ? 'مجاني'
-                        : selectedWilaya
-                          ? formatDzd(selectedWilaya.desk_price)
-                          : '—'}
+                    <span className="text-xs font-extrabold mt-1">
+                      {isFreeShipping ? (
+                        <span className="text-[#059669]">مجاني</span>
+                      ) : selectedWilaya ? (
+                        <span dir="ltr" className="ltr-isolate text-[var(--text-primary)]">
+                          {formatDzd(selectedWilaya.desk_price)}
+                        </span>
+                      ) : (
+                        '—'
+                      )}
                     </span>
                   </button>
                 </div>
               </div>
 
               {/* Live Order Summary */}
-              <div className="p-3.5 rounded-2xl bg-[#F8F9FA] border border-[#E5E7EB] space-y-2 text-xs sm:text-sm">
-                <div className="flex items-center justify-between text-[#4B5563]">
+              <div className="p-3.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] space-y-2 text-xs sm:text-sm">
+                <div className="flex items-center justify-between text-[var(--text-secondary)]">
                   <span>
                     {activeBundle && activeBundle.id !== 'single'
                       ? `سعر العرض (${activeBundle.quantity} قطع)`
                       : 'سعر المنتج'}
                   </span>
-                  <span className="font-extrabold text-[#111827]">{formatDzd(subtotal)}</span>
-                </div>
-                <div className="flex items-center justify-between text-[#4B5563]">
-                  <span>سعر التوصيل</span>
                   <span
-                    className={`font-extrabold ${
-                      isFreeShipping ? 'text-[#059669]' : 'text-[#111827]'
-                    }`}
+                    dir="ltr"
+                    className="ltr-isolate font-extrabold text-[var(--text-primary)]"
                   >
-                    {isFreeShipping ? 'مجاني' : formatDzd(deliveryPrice)}
+                    {formatDzd(subtotal)}
                   </span>
                 </div>
-                <div className="pt-2 border-t border-[#E5E7EB] flex items-center justify-between text-base font-black">
-                  <span className="text-[#111827]">المجموع النهائي</span>
-                  <span className="text-[#2563EB]" data-testid="landing-live-total">
+                <div className="flex items-center justify-between text-[var(--text-secondary)]">
+                  <span>سعر التوصيل</span>
+                  {isFreeShipping ? (
+                    <span className="font-extrabold text-[#059669]">مجاني</span>
+                  ) : (
+                    <span
+                      dir="ltr"
+                      className="ltr-isolate font-extrabold text-[var(--text-primary)]"
+                    >
+                      {formatDzd(deliveryPrice)}
+                    </span>
+                  )}
+                </div>
+                <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between text-base font-extrabold">
+                  <span className="text-[var(--text-primary)]">المجموع النهائي</span>
+                  <span
+                    dir="ltr"
+                    className="ltr-isolate text-[var(--accent-gold)]"
+                    data-testid="landing-live-total"
+                  >
                     {formatDzd(total)}
                   </span>
                 </div>
               </div>
 
-              {/* Prominent Blue CTA Button with Double-Submit Protection */}
+              {/* Prominent Gold CTA Button (10% Accent) with Double-Submit Protection */}
               <button
                 type="submit"
                 disabled={isSubmitting || cooldownMs > 0}
                 data-testid="landing-submit-btn"
-                className="w-full min-h-[54px] px-5 rounded-2xl bg-[#2563EB] hover:bg-[#1D4ED8] active:bg-[#1E40AF] disabled:opacity-60 text-[#FFFFFF] text-base font-black inline-flex items-center justify-center gap-2 shadow-lg shadow-blue-600/25 transition-colors"
+                className="lp-cta-btn w-full min-h-[54px] px-5 rounded-xl disabled:opacity-60 text-base font-extrabold inline-flex items-center justify-center gap-2 transition-colors"
               >
                 {isSubmitting ? (
                   <>
@@ -1118,7 +1223,7 @@ export default function LandingPage() {
                     <span>جاري تأكيد طلبك...</span>
                   </>
                 ) : (
-                  <span>تأكيد الطلب الآن</span>
+                  <span>تأكيد الطلب الآن — الدفع عند الاستلام</span>
                 )}
               </button>
             </form>
@@ -1128,20 +1233,20 @@ export default function LandingPage() {
         {/* (f) Trust Bar directly below the form */}
         <section
           aria-label="ضمانات متجر معصم"
-          className="px-4 py-3 rounded-2xl bg-[#111827] text-[#FFFFFF] text-center text-xs font-extrabold flex items-center justify-center gap-2 leading-relaxed"
+          className="px-4 py-3 rounded-xl bg-[#111827] text-[#FFFFFF] text-center text-xs font-bold flex items-center justify-center gap-2 leading-relaxed"
         >
-          <Truck className="w-4 h-4 text-[#F59E0B] shrink-0 hidden sm:block" />
+          <Truck className="w-4 h-4 text-[var(--accent-gold)] shrink-0 hidden sm:block" />
           <span>الدفع عند الاستلام • توصيل سريع لـ 69 ولاية • إمكانية المعاينة قبل الدفع</span>
         </section>
 
         {/* (g) Product Description & Key Bullet Features */}
         {(product.description || specList.length > 0) && (
-          <section className="bg-[#FFFFFF] border border-[#E5E7EB] rounded-2xl p-4 sm:p-5 space-y-3.5">
-            <h2 className="text-sm sm:text-base font-black text-[#111827]">
+          <section className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-4 sm:p-5 space-y-3 text-start">
+            <h2 className="text-sm sm:text-base font-extrabold text-[var(--text-primary)]">
               تفاصيل ومميزات المنتج
             </h2>
             {product.description && (
-              <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed whitespace-pre-line">
+              <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed whitespace-pre-line">
                 {product.description}
               </p>
             )}
@@ -1150,7 +1255,7 @@ export default function LandingPage() {
                 {specList.map((feat, idx) => (
                   <li
                     key={`${feat}-${idx}`}
-                    className="flex items-start gap-2 text-xs sm:text-sm text-[#111827] font-semibold"
+                    className="flex items-start gap-2 text-xs sm:text-sm text-[var(--text-primary)] font-semibold"
                   >
                     <Check className="w-4 h-4 text-[#059669] shrink-0 mt-0.5" />
                     <span>{feat}</span>
@@ -1163,31 +1268,36 @@ export default function LandingPage() {
 
         {/* (g.2) Customer Reviews Section (آراء الزبائن) */}
         {reviews.length > 0 && (
-          <section className="bg-[#FFFFFF] border border-[#E5E7EB] rounded-2xl p-4 sm:p-5 space-y-3">
-            <h2 className="text-sm sm:text-base font-black text-[#111827]">آراء الزبائن</h2>
+          <section className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-4 sm:p-5 space-y-3 text-start">
+            <h2 className="text-sm sm:text-base font-extrabold text-[var(--text-primary)]">
+              آراء الزبائن
+            </h2>
             <div className="space-y-2.5">
               {reviews.map((rev, idx) => (
                 <div
                   key={rev.id || idx}
-                  className="p-3.5 rounded-xl bg-[#F8F9FA] border border-[#E5E7EB] space-y-1.5"
+                  className="p-3.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] space-y-1.5"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs sm:text-sm font-extrabold text-[#111827]">
+                    <span className="text-xs sm:text-sm font-extrabold text-[var(--text-primary)]">
                       {rev.name || 'زبون متجر معصم'}
                     </span>
-                    <div className="flex items-center gap-0.5" aria-label={`تقييم ${rev.rating} من 5`}>
+                    <div
+                      className="flex items-center gap-0.5 shrink-0"
+                      aria-label={`تقييم ${rev.rating} من 5`}
+                    >
                       {Array.from({ length: Math.min(5, Math.max(1, Number(rev.rating) || 5)) }).map(
                         (_, sIdx) => (
                           <Star
                             key={sIdx}
-                            className="w-3.5 h-3.5 fill-[#F59E0B] text-[#F59E0B]"
+                            className="w-3.5 h-3.5 fill-[var(--accent-gold)] text-[var(--accent-gold)]"
                           />
                         )
                       )}
                     </div>
                   </div>
                   {rev.comment && (
-                    <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
                       {rev.comment}
                     </p>
                   )}
@@ -1197,30 +1307,32 @@ export default function LandingPage() {
           </section>
         )}
 
-        {/* (g.3) Compact FAQ Accordion (أسئلة شائعة) */}
+        {/* (g.3) Compact FAQ Accordion (أسئلة شائعة) — 48px+ touch targets */}
         {faqList.length > 0 && (
-          <section className="bg-[#FFFFFF] border border-[#E5E7EB] rounded-2xl p-4 sm:p-5 space-y-2.5">
-            <h2 className="text-sm sm:text-base font-black text-[#111827]">أسئلة شائعة</h2>
-            <div className="divide-y divide-[#E5E7EB] border border-[#E5E7EB] rounded-xl overflow-hidden">
+          <section className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-4 sm:p-5 space-y-2.5 text-start">
+            <h2 className="text-sm sm:text-base font-extrabold text-[var(--text-primary)]">
+              أسئلة شائعة
+            </h2>
+            <div className="divide-y divide-[var(--border-subtle)] border border-[var(--border-subtle)] rounded-xl overflow-hidden">
               {faqList.map((faq, idx) => {
                 const faqKey = faq.id || `faq-${idx}`;
                 const isOpen = openFaqId === faqKey;
                 return (
-                  <div key={faqKey} className="bg-[#FFFFFF]">
+                  <div key={faqKey} className="bg-[var(--bg-surface)]">
                     <button
                       type="button"
                       onClick={() => setOpenFaqId(isOpen ? null : faqKey)}
-                      className="w-full min-h-[46px] px-3.5 py-3 flex items-center justify-between gap-2 text-right text-xs sm:text-sm font-extrabold text-[#111827] hover:bg-[#F8F9FA]"
+                      className="w-full min-h-[48px] px-3.5 py-3 flex items-center justify-between gap-2 text-start text-xs sm:text-sm font-bold text-[var(--text-primary)] hover:bg-[var(--bg-canvas)] transition-colors"
                     >
                       <span>{faq.question}</span>
                       {isOpen ? (
-                        <ChevronUp className="w-4 h-4 text-[#2563EB] shrink-0" />
+                        <ChevronUp className="w-4 h-4 text-[var(--accent-gold)] shrink-0" />
                       ) : (
-                        <ChevronDown className="w-4 h-4 text-[#6B7280] shrink-0" />
+                        <ChevronDown className="w-4 h-4 text-[var(--text-secondary)] shrink-0" />
                       )}
                     </button>
                     {isOpen && faq.answer && (
-                      <div className="px-3.5 pb-3.5 text-xs sm:text-sm text-[#4B5563] leading-relaxed">
+                      <div className="px-3.5 pb-3.5 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
                         {faq.answer}
                       </div>
                     )}
@@ -1240,7 +1352,7 @@ export default function LandingPage() {
           rel="noopener noreferrer"
           aria-label="تواصل معنا عبر واتساب"
           data-testid="landing-floating-whatsapp"
-          className={`fixed left-4 z-40 w-13 h-13 min-w-[52px] min-h-[52px] rounded-full bg-[#059669] hover:bg-[#047857] text-[#FFFFFF] shadow-lg flex items-center justify-center transition-all ${
+          className={`fixed end-4 z-40 min-w-[52px] min-h-[52px] rounded-full bg-[#059669] hover:bg-[#047857] text-[#FFFFFF] border border-white/20 flex items-center justify-center transition-all ${
             showStickyCta ? 'bottom-24' : 'bottom-5'
           }`}
         >
@@ -1248,16 +1360,20 @@ export default function LandingPage() {
         </a>
       )}
 
-      {/* (h) Sticky Bottom CTA Bar (auto-hides via IntersectionObserver when order form is visible) */}
+      {/* (h) Smart Sticky Bottom Thumb-Zone CTA Bar (auto-hides via IntersectionObserver when form or thank-you is in view) */}
       {showStickyCta && (
         <div
           data-testid="landing-sticky-cta"
-          className="fixed bottom-0 inset-x-0 z-30 bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#E5E7EB] shadow-[0_-6px_20px_rgba(0,0,0,0.06)] safe-bottom"
+          style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+          className="fixed bottom-0 inset-x-0 z-30 bg-[var(--bg-surface)]/95 backdrop-blur-md border-t border-[var(--border-subtle)] pt-2.5 px-3"
         >
-          <div className="max-w-lg mx-auto px-3.5 py-2.5 flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <div className="text-[11px] font-bold text-[#6B7280]">المجموع التقريبي</div>
-              <div className="text-base sm:text-lg font-black text-[#111827] truncate">
+          <div className="w-full max-w-lg mx-auto flex items-center justify-between gap-2.5">
+            <div className="min-w-0 text-start">
+              <div className="text-[11px] font-bold text-[var(--text-secondary)]">المجموع الكلي</div>
+              <div
+                dir="ltr"
+                className="ltr-isolate text-base sm:text-lg font-extrabold text-[var(--text-primary)] truncate"
+              >
                 {formatDzd(total)}
               </div>
             </div>
@@ -1265,9 +1381,9 @@ export default function LandingPage() {
             <button
               type="button"
               onClick={scrollToOrderForm}
-              className="min-h-[48px] px-7 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-[#FFFFFF] text-sm sm:text-base font-black shadow-md shadow-blue-600/25 transition-colors shrink-0"
+              className="lp-cta-btn min-h-[48px] px-4 sm:px-6 rounded-xl text-xs sm:text-sm font-extrabold transition-colors shrink-0"
             >
-              اطلب الآن
+              اطلب الآن — الدفع عند الاستلام
             </button>
           </div>
         </div>
